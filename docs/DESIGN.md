@@ -69,10 +69,10 @@ Build these once and reuse them everywhere:
 ## 3. Visual language
 
 - **Theme:** light, as in the mockups: pale grey-green page background, white cards. A dark theme follows the device setting (see section 6).
-- **Cards:** white, thin light border, large radius (about 20–24 px), generous padding.
+- **Cards:** white, thin light border, radius about 14 px, generous padding.
 - **Layout:** mobile-first, single column. Full-width actions pinned at the bottom of the screen, in thumb reach. On the laptop, centre the same layout in a column of about 480 px until desktop designs exist.
 - **Tints for meaning:** pink = destructive or danger. Cream = caution (weak/fair password strength). Red text = errors.
-- **Typography:** a geometric sans (the mockups look like Google Sans). Large bold page titles (~34 px), a small breadcrumb label above them, bold card titles. **Monospace** for generated passwords.
+- **Typography:** a geometric sans (the mockups look like Google Sans). Large bold page titles (~28 px), a small breadcrumb label above them, bold card titles. **Monospace** for generated passwords.
   - Fonts must be **self-hosted**, because the CSP blocks Google Fonts and other CDNs. Use an open-licence lookalike (for example *Figtree* or *Plus Jakarta Sans*) bundled in `public/fonts/`, falling back to the system font stack.
 - **Copy:** short, plain sentences. Reuse the mockups' wording exactly. Counts in sheets and headers are live ("This removes 2 sections and 6 entries.", "All four profiles").
   - Possessive for names that end in "s": "Kids' vault", not "Kids's vault" as the mockup shows.
@@ -162,7 +162,15 @@ Built in the same visual language, from the shared components in section 2.
 - **Dark mode:** follows the device's light/dark setting (`prefers-color-scheme`). It uses the same tokens, with dark values in the `@media (prefers-color-scheme: dark)` block of `colors.css`. Dark grey-green page, slightly lighter cards. Near-black buttons and the toast invert to near-white with dark text, and solid red buttons use a lighter red with dark text. No mockups exist for it, so the values were checked for WCAG AA contrast.
 - **Template picker (sheet):** a list of Login / Wi-Fi / Card / Blank, each with its fields in muted text. The selected row is ticked.
 - **Characters picker (sheet):** four toggles (A–Z, a–z, 0–9, symbols) in the style of the earlier generator mockup's chips. At least one must stay on.
-- **Auto-lock picker (sheet):** Immediately / 1 / 5 / 15 minutes.
+- **Auto-lock picker (sheet):** 1 / 5 / 15 minutes of inactivity. The app always locks as soon as it is hidden, so there is no "Immediately" choice.
 - **Edit entry:** the New entry editor, pre-filled, titled "Edit entry".
 - **Empty section:** a card saying "No entries yet" / "Add your first one below."
 - **No search results:** a card saying "Nothing matches "<query>"."
+- **No profiles yet** (after first run): a card saying "No profiles yet" / "Add one for each person, starting with you." The green bottom button reads "New profile".
+- **Add field:** a white button under the entry editor's fields. Its sheet has a Name field and a "Hide its value" checkbox. Added fields get a danger-soft **Remove** button in the editor.
+- **Website and Notes in the editor:** shown below the password controls, since the editor mockups stop at the password.
+- **Toast:** also used on the laptop, where it says "Clears in 30 seconds." If the browser refuses the clear because the app is not focused, it says "Not cleared yet." and clears when you return.
+- **Can't open storage:** a title and red text, for when the browser blocks IndexedDB.
+
+### Not built yet
+- The Welcome screen, the Export / Merge / Replace cards, Sync, pairing and the reminder banner arrive with Phases 4 and 5. Until then, first run goes straight to "Create master password", and the third bottom-bar button is "Backup", showing only Auto-lock and Lock now.

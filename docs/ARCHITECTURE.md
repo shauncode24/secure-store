@@ -124,7 +124,7 @@ Every entry has a Title, and the list card shows the template's first field (use
 
 IndexedDB database `secure-store`:
 
-**Store `meta`** (the vault header, `id = "vault"`, and `{ "id": "device", "deviceId": "…" }`):
+**Store `meta`** (the vault header, `id = "vault"`, `{ "id": "device", "deviceId": "…" }`, and this device's preferences, `{ "id": "settings", "autoLockMinutes": 5 }`):
 ```json
 {
   "id": "vault",
