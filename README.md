@@ -8,7 +8,7 @@ A personal, offline-first, zero-knowledge password manager with a profile for ea
 - [docs/DESIGN.md](docs/DESIGN.md): UI design guide for the mockups in `designs/`
 - [CLAUDE.md](CLAUDE.md): project rules (colours in one file, no commits by Claude, no branches, follow the designs)
 
-Status: Phase 1 (crypto core, `src/crypto/`) done. Next: Phase 2, the storage layer.
+Status: Phase 2 (crypto core and storage layer, `src/crypto/` and `src/storage/`) done. Next: Phase 3, the UI.
 
 ## Development
 

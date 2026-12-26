@@ -58,7 +58,7 @@ interface Profile {
   order: number;
   createdAt: number;
   updatedAt: number;
-  deletedAt?: number;      // deletion marker, so a delete syncs to the other device
+  updatedBy: string;       // deviceId that made the last change (tie-breaker in merges)
 }
 
 interface Section {
@@ -70,7 +70,7 @@ interface Section {
   order: number;
   createdAt: number;
   updatedAt: number;
-  deletedAt?: number;      // deletion marker
+  updatedBy: string;
 }
 
 interface FieldDef {
@@ -91,8 +91,13 @@ interface Entry {
   passwordHistory?: { value: string; changedAt: number }[];
   createdAt: number;
   updatedAt: number;
-  deletedAt?: number;      // deletion marker (also enables a future trash/undo)
-  updatedBy: string;       // deviceId that made the last change (tie-breaker in merges)
+  updatedBy: string;
+}
+
+interface DeletionMarker { // all that is left of a deleted profile, section or entry
+  id: ID;
+  deletedAt: number;
+  updatedBy: string;
 }
 
 interface PairedDevice {    // stored inside the encrypted vault
@@ -104,8 +109,8 @@ interface PairedDevice {    // stored inside the encrypted vault
 }
 ```
 
-- Every device has a random `deviceId`, created once and stored in the vault header.
-- When something is deleted, its record is kept as a **deletion marker** (`id`, `deletedAt`, no content), so the delete carries over in the next sync. Markers are tiny and kept indefinitely. If they were purged, a device that hadn't synced for a long time could bring deleted items back.
+- Every device has a random `deviceId`, created once. It is stored beside the vault header, not in it, because the header is copied to other devices and into backup files.
+- When something is deleted, its record is replaced by a **deletion marker** (no content) in a separate `deletions` list, so the delete carries over in the next sync. Markers are tiny and kept indefinitely. If they were purged, a device that hadn't synced for a long time could bring deleted items back.
 
 ### Built-in section templates (picked in the "New section" sheet)
 - **Login** (default; used by Emails, Banking, Social in the mockups): Username, Password, Website, Notes. See `designs/Login entry.png`.
@@ -119,7 +124,7 @@ Every entry has a Title, and the list card shows the template's first field (use
 
 IndexedDB database `secure-store`:
 
-**Store `meta`** (one record, `id = "vault"`):
+**Store `meta`** (the vault header, `id = "vault"`, and `{ "id": "device", "deviceId": "…" }`):
 ```json
 {
   "id": "vault",
@@ -138,6 +143,7 @@ There is no separate password verifier: unwrapping `wrappedVaultKey` is authenti
 { "id": "vault", "iv": "<base64 12B>", "ct": "<base64>", "v": 1 }
 ```
 - The plaintext inside `ct` is one JSON document holding every profile, section, entry, paired device and deletion marker.
+- A save only goes ahead if the stored blob is still the one that was loaded, so two open tabs cannot overwrite each other's changes.
 - Every save rewrites the whole blob with a fresh IV. This is fine for a household-sized dataset (a few thousand entries).
 - Nothing about the contents, including how many entries there are, is readable on disk. Only the approximate total size shows.
 - Each save is atomic, and a backup file is a direct copy of the header and blob.
