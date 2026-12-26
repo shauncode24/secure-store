@@ -55,7 +55,8 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
    ├─ HKDF(info="data")   ─► dataKey    (AES-256-GCM for vault snapshots on the data channel)
    └─ HKDF(info="check")  ─► 4-word check phrase shown on both screens at pairing time
 ```
-- Every signalling message includes a timestamp and a random nonce. Messages older than 2 minutes, or seen before, are rejected.
+- Every signalling message includes a timestamp and a random nonce. Messages more than 2 minutes from this device's clock, or seen before, are rejected.
+- Data channel messages are bound to their sender and position, so none can be replayed, reordered or sent back.
 - The vault snapshot is encrypted with `dataKey` on top of DTLS (defence in depth), and both sides compare a hash of the merged result before saving.
 - Sync only runs while both vaults are unlocked. Pairing keys are never stored outside the encrypted vault.
 
@@ -73,7 +74,7 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
 `public/_headers`:
 ```
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' wss://<project>.pages.dev; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -83,7 +84,7 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
   Cross-Origin-Resource-Policy: same-origin
   X-Frame-Options: DENY
 ```
-- `connect-src` allows only the app's own origin: the service worker fetching app files, and the relay WebSocket during a sync. The `wss://` origin is spelled out because older Safari versions don't treat `'self'` as covering WebSockets. WebRTC itself isn't controlled by CSP. It is locked down by using no ICE servers.
+- `connect-src` allows only the app's own origin: the service worker fetching app files, and the relay WebSocket during a sync. `'self'` covers the relay's `wss://` address in current Safari, Edge and Chrome (very old Safari did not; this app needs iOS 17 or later). WebRTC itself isn't controlled by CSP. It is locked down by using no ICE servers.
 - `camera=(self)` lets the pairing screen scan a QR code. The camera is only started on that screen, and stopped as soon as a code is read.
 - `'wasm-unsafe-eval'` is needed for Argon2 WASM. No `unsafe-inline` and no `unsafe-eval`.
 - **Cloudflare Access** in front of the whole site: allow only your email, with a session of about 24 h, using a one-time PIN or a passkey/hardware-key IdP. The application must cover both `<project>.pages.dev` and `*.<project>.pages.dev`, because otherwise every preview deployment is publicly reachable.
@@ -93,6 +94,7 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
 **Relay hardening**
 - Reachable only at `/api/relay/*` on the Access-protected Pages origin. The relay Worker has no public route.
 - A room accepts at most 2 connections. Messages are capped at 16 KB, with at most 50 per session, and the room closes 2 minutes after opening.
+- The Pages Function also refuses requests from any other website's origin.
 - **Nothing is written to Durable Object storage**, and message contents are never logged. Rooms live in memory only.
 - The relay accepts only an exact path format (`/api/relay/<64 hex chars>`) and only WebSocket upgrades.
 
@@ -100,7 +102,7 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
 If an attacker can change the JavaScript Cloudflare serves, the next time you unlock they could capture your master password. Mitigations, from most to least important:
 1. **Lock down the accounts:** use passkeys or hardware keys with 2FA for both Cloudflare and GitHub. Don't use SMS. Use a unique password for each.
 2. **Deploy only from your own laptop** (`wrangler pages deploy`, `wrangler deploy` for the relay), or from a private repo with protected branches.
-3. **Pin the installed version:** the service worker serves the cached build and **does not auto-update**. Updates happen only when you press "Check for update". The app then shows the new build's hash, which you compare against the hash printed by your local `npm run build`.
+3. **Pin the installed version:** the service worker serves the cached build and **does not auto-update**. Updates happen only when you press "Check for update". The app then shows the new build's ID, which you compare against the one printed by your local `npm run build`. **Limit:** this stops accidental and careless updates, not a targeted attack. The browser itself fetches and runs a changed service worker, and the ID is reported by that worker, so someone who controls the hosting can get around both. Mitigations 1 and 2 are what protect against them.
 4. **Reproducible builds:** commit the lockfile and pin versions so the same source always produces the same hash.
 5. **Local-only mode:** for maximum security, skip hosting entirely and serve `dist/` from localhost, or use the PWA you installed once.
 

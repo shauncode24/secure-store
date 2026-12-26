@@ -6,9 +6,10 @@ A personal, offline-first, zero-knowledge password manager with a profile for ea
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, data model, storage, sync
 - [docs/SECURITY.md](docs/SECURITY.md): threat model, crypto, hosting hardening
 - [docs/DESIGN.md](docs/DESIGN.md): UI design guide for the mockups in `designs/`
+- [docs/DEPLOY.md](docs/DEPLOY.md): Cloudflare setup, install and updates
 - [CLAUDE.md](CLAUDE.md): project rules (colours in one file, no commits by Claude, no branches, follow the designs)
 
-Status: Phase 3 (the UI) done: setup, unlock, profiles, sections, entries, password generator, clipboard, search and auto-lock. Next: Phase 4, the merge engine and backup file. There is no backup or sync yet, so don't keep your only copy of anything here.
+Status: Phases 0 to 6 are built: the app, encrypted backup files, pairing, Wi-Fi sync, offline use and the hosting setup. **It is not deployed or tested on the iPhone yet**, and Phase 7 (review and drills) is still to do, so don't keep your only copy of anything here.
 
 ## Development
 

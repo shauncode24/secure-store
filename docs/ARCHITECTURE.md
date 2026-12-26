@@ -164,9 +164,9 @@ Locked ──(master password)──► derive KEK (Argon2id) ──► unwrap v
 **Primary: Wi-Fi sync (option B)**
 
 *Pairing (once per pair of devices)*
-1. On the laptop: **Pair a device**. It generates a random 32-byte `pairingKey` and shows a QR code containing `{ pairingKey, laptopDeviceId, laptopName }`. A typed code is offered as a fallback: the same data as a short grouped code.
-2. On the iPhone: **Scan** with the camera. The phone stores the key in its vault, and both devices show the same 4-word check phrase, derived from the key, for you to compare.
-3. Both store a `PairedDevice` record inside their encrypted vaults.
+1. On one device (usually the laptop): **Pair a device**. It generates a random 32-byte `pairingKey` and shows it as a QR code. The typed fallback is the same key with a checksum, as 11 groups of 5 characters.
+2. On the other (usually the iPhone): **Scan** or type it. The two connect exactly as for a sync, and tell each other their device ID and name.
+3. Both show the same 4-word check phrase, derived from the key. After both tap **They match**, each stores a `PairedDevice` record inside its encrypted vault.
 
 *Each sync*
 1. Both devices are unlocked, on the same Wi-Fi, and you tap **Sync** on both.
@@ -178,29 +178,30 @@ Locked ──(master password)──► derive KEK (Argon2id) ──► unwrap v
 4. The devices exchange a WebRTC offer, answer and ICE candidates through the relay, **each encrypted with `signalKey`** and carrying a timestamp and nonce so old messages can't be replayed. The relay sees only ciphertext.
 5. WebRTC is created with `iceServers: []`, so only local-network candidates are used. **If the devices aren't on the same LAN, the connection fails. It never falls back to an internet route.**
 6. The DTLS fingerprint is inside the encrypted offer and answer, so nobody, including the relay, can sit in the middle.
-7. Over the data channel, each device sends its vault snapshot (all records and deletion markers), encrypted with `dataKey` on top of DTLS.
-8. Each side runs the same merge (`sync/merge.ts`): for each record ID, the newer `updatedAt` wins, with `updatedBy` breaking ties. A deletion marker counts as an edit. Each side then re-encrypts under its own vault key and saves.
-9. Both sides exchange a hash of the merged result. If the hashes match, it shows "Synced" with a summary. If they don't, nothing is saved and you're asked to try again.
+7. Over the data channel, each device sends its vault snapshot (all records and deletion markers, but not paired devices), encrypted with `dataKey` on top of DTLS. Public addresses are removed from the connection descriptions, so only local ones are ever dialled.
+8. Each side runs the same merge (`sync/merge.ts`): for each record ID, the newer `updatedAt` wins, with `updatedBy` breaking ties. A deletion marker counts as an edit. If something was added on one device to a section or profile the other had deleted, the section or profile comes back, so nothing is silently lost. Each side then re-encrypts under its own vault key and saves.
+9. Both sides exchange a hash of the merged result before saving. If the hashes match, each saves and shows "Synced" with a summary. If they don't, nothing is saved and you're asked to try again. If the connection drops after one side has saved, the next sync brings them level.
 10. The WebSocket and WebRTC connection are closed.
 
 *Other details*
-- **Set up from my phone:** a device with no vault pairs, then receives the full vault, *including its header* (KDF salt and wrapped vault key). It is then unlocked with the same master password, and both devices share the same vault key from then on.
-- **Master password changes** sync too. The header carries an `updatedAt`, and the newest one wins, so the other device asks for the new password on its next unlock.
+- **Set up from another device:** a device with no vault pairs, then receives the vault in backup file form, *including its header* (KDF salt and wrapped vault key). Nothing is saved until you enter the same master password, and both devices share the same vault key from then on.
+- **Headers are not synced.** Records travel decrypted (inside the two layers of transport encryption), and each device re-encrypts them under its own key. The app has no way to change the master password yet; when it gets one, sync will also need to carry the newer header (`updatedAt`).
 - **Unpairing:** remove the device in Sync and backup. Its `pairingKey` is deleted. If a phone is lost, unpair it on the laptop. The lost phone's vault is still locked by the master password, and its old key no longer reaches any room.
 - **Clock skew:** `updatedAt` uses each device's clock. A skew of a few seconds only matters if the same entry is edited on both devices in the same moment, which is acceptable for one user.
 
 **Safety net: encrypted backup file**
-- `Export` writes a `.sstore` file containing the header and ciphertext. On iOS, this goes through the share sheet (Web Share API), with a download link as fallback. Save it to "On My iPhone", or send it directly with LocalSend.
+- `Export` writes a `.sstore` file containing the header and ciphertext. Paired devices and their keys are left out. On iOS, this goes through the share sheet (Web Share API), with a download link as fallback. Save it to "On My iPhone", or send it directly with LocalSend.
 - Transfer: **LocalSend**, a free open-source app for iOS and Windows that sends files over local Wi-Fi with no cloud involved. A USB drive through the Files app also works.
 - `Import` on the other device offers **Merge** or **Replace**. Each asks for the **master password of that file** (see `designs/Merge backup.png` and `designs/Replace vault.png`). The key is derived from the file's own header, so a backup made under an older or different master password still opens.
   - **Merge:** entries are matched by ID, and the newest `updatedAt` wins. Imported data is re-encrypted under *this* vault's key, and this vault's master password is unchanged.
-  - **Replace:** this vault is erased, and the file's vault becomes this device's vault. **Its master password becomes the master password here.** The sheet's wording must make that clear.
+  - **Replace:** this vault is erased, and the file's vault becomes this device's vault. **Its master password becomes the master password here.** The device keeps its ID and paired devices. Anything deleted here since the backup was made comes back stamped as new, so the next sync doesn't delete it again. **This is the way to undo a delete**; Merge leaves deleted entries deleted.
 - Keep exporting now and then (monthly is fine). Sync copies accidental deletes to the other device, but a backup file doesn't change.
 
 ## 7. Deployment
 
 - `npm run build` → `dist/` → Cloudflare Pages. Deploy from a Git repo, or with `wrangler pages deploy dist` from the laptop.
-- `public/_headers` sets the security headers (SECURITY.md, section 5).
+- `public/_headers` sets the security headers (SECURITY.md, section 5). Steps: [DEPLOY.md](DEPLOY.md).
+- The service worker (`src/pwa/sw.js`), manifest and icons are produced by `build/pwa.ts`, with colours read from `colors.css`.
 - Hostname: `<project>.pages.dev` (no custom domain). `.dev` is HSTS-preloaded, so browsers always use HTTPS.
 - A Cloudflare Access application (Zero Trust, free plan) covers `<project>.pages.dev` **and** `*.<project>.pages.dev`, so preview deploys are protected too. The policy allows only your email, with a one-time PIN, or better, a passkey-backed IdP.
 - `index.html` uses `<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`, so the manifest request carries the Access cookie and iOS can install the app.

@@ -172,5 +172,14 @@ Built in the same visual language, from the shared components in section 2.
 - **Toast:** also used on the laptop, where it says "Clears in 30 seconds." If the browser refuses the clear because the app is not focused, it says "Not cleared yet." and clears when you return.
 - **Can't open storage:** a title and red text, for when the browser blocks IndexedDB.
 
-### Not built yet
-- The Welcome screen, the Export / Merge / Replace cards, Sync, pairing and the reminder banner arrive with Phases 4 and 5. Until then, first run goes straight to "Create master password", and the third bottom-bar button is "Backup", showing only Auto-lock and Lock now.
+### As built (Phases 4 to 6)
+These add to, or replace, the descriptions above.
+- **Welcome:** shows the unlock dial. On an iPhone the second button reads "Set up from my laptop".
+- **Create master password:** has a white **Back** button, to return to Welcome.
+- **Pairing** is one full screen on every device, not a sheet. A phone starts on the camera and a laptop on the code, and either can switch ("Scan the other device instead", "Show a code instead"). A failure shows a pink card with **Try again** and Cancel; success shows "Done" with one line.
+- **Restore from a backup / Vault received:** a title and one line, a "Backup file" card with **Choose** (only when restoring from a file), a Master password field, then green **Restore** or **Unlock**, and **Back**.
+- **Replace vault sheet:** adds "The file's master password becomes the one here."
+- **Sync and backup:** below the paired devices there is a white **Pair another device** button. With more than one device, **Sync now** opens a sheet to pick one. The export hint on a laptop reads "Keep it on a USB drive, or send it with LocalSend. Not OneDrive." The result of an import shows as one line above the Merge card.
+- **App version card:** the build ID with **Check for update**. A newer build appears in a second card with a green **Install** button. It is hidden in development.
+- **Reminder banner:** cream card with one line ("Last sync: 16 days ago", "Not synced yet", "Last export: …" or "No backup exported yet") and a **Sync** button. It is hidden while the vault has no entries.
+- **QR code:** always dark on white, in both themes, so that cameras can read it.

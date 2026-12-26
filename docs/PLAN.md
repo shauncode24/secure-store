@@ -182,9 +182,8 @@ secure-store/
 ├── relay/                # Cloudflare Worker with the relay Durable Object (deployed separately)
 ├── docs/                 # these planning docs
 ├── public/
-│   ├── _headers          # Cloudflare security headers
-│   ├── manifest.webmanifest
-│   └── icons/
+│   └── _headers          # Cloudflare security headers
+├── build/                # build plugin: manifest, icons, theme colour, service worker
 ├── src/
 │   ├── crypto/           # kdf, aead, keys: no UI code here
 │   ├── storage/          # IndexedDB + repository
@@ -195,8 +194,8 @@ secure-store/
 │   │   ├── colors.css    # THE ONLY file with colour values (CSS variables)
 │   │   └── global.css    # resets, typography, layout; uses var(--color-*) only
 │   ├── ui/               # React components and screens (*.tsx + *.module.css)
-│   ├── sw.ts             # service worker
-│   └── main.ts
+│   ├── pwa/              # service worker and update checks
+│   └── main.tsx
 ├── tests/
 └── package.json
 ```
