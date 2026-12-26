@@ -15,7 +15,8 @@ export interface DeviceRecord {
 
 export interface SettingsRecord {
   id: 'settings';
-  autoLockMinutes: number;
+  autoLockMinutes?: number;
+  lastExportAt?: number;
 }
 
 interface Schema extends DBSchema {
@@ -87,4 +88,24 @@ export async function replaceBlob(db: VaultDb, previousIv: string, blob: VaultBl
     throw new VaultChangedError();
   }
   await Promise.all([tx.store.put(blob), tx.done]);
+}
+
+/** Swaps in another vault, header and all, over the one with `previousIv`. */
+export async function replaceVault(
+  db: VaultDb,
+  previousIv: string,
+  header: VaultHeader,
+  blob: VaultBlob,
+): Promise<void> {
+  const tx = db.transaction(['meta', 'vault'], 'readwrite');
+  const current = await tx.objectStore('vault').get('vault');
+  if (current?.iv !== previousIv) {
+    await tx.done;
+    throw new VaultChangedError();
+  }
+  await Promise.all([
+    tx.objectStore('meta').put(header),
+    tx.objectStore('vault').put(blob),
+    tx.done,
+  ]);
 }

@@ -8,14 +8,24 @@ import type {
   EntryField,
   FieldDef,
   ID,
+  PairedDevice,
   Profile,
   ProfileColor,
   Section,
   VaultData,
 } from '../model/types.ts';
+import { serializeBackup, type OpenedBackup } from '../sync/backup.ts';
+import { hashSnapshot, mergeSnapshots, summarize, type MergeSummary } from '../sync/merge.ts';
+import { toSnapshot, type Snapshot } from '../sync/snapshot.ts';
 import { emptyVaultData, openVaultBlob, sealVault } from './blob.ts';
-import { insertVault, readVault, replaceBlob, type VaultDb } from './db.ts';
-import { InvalidInputError, NotFoundError, VaultChangedError, VaultLockedError } from './errors.ts';
+import { insertVault, readVault, replaceBlob, replaceVault, type VaultDb } from './db.ts';
+import {
+  InvalidInputError,
+  NotFoundError,
+  SyncMismatchError,
+  VaultChangedError,
+  VaultLockedError,
+} from './errors.ts';
 import { requestPersistentStorage } from './persist.ts';
 
 /** Leave out `id` to create a record. Give it to replace the editable parts of an existing one. */
@@ -99,9 +109,16 @@ export class VaultRepository {
   readonly deviceId: string;
   readonly #db: VaultDb;
   #session: Session | null;
+  #createdAt: number;
 
-  private constructor(db: VaultDb, deviceId: string, session: Omit<Session, 'queue'>) {
+  private constructor(
+    db: VaultDb,
+    deviceId: string,
+    createdAt: number,
+    session: Omit<Session, 'queue'>,
+  ) {
     this.#db = db;
+    this.#createdAt = createdAt;
     this.deviceId = deviceId;
     this.#session = { ...session, queue: Promise.resolve() };
   }
@@ -114,7 +131,35 @@ export class VaultRepository {
     const blob = await sealVault(vaultKey, data);
     await insertVault(db, { header, device: { id: 'device', deviceId }, blob });
     void requestPersistentStorage();
-    return new VaultRepository(db, deviceId, { key: vaultKey, data, iv: blob.iv });
+    return new VaultRepository(db, deviceId, header.createdAt, {
+      key: vaultKey,
+      data,
+      iv: blob.iv,
+    });
+  }
+
+  /**
+   * First run from a backup file or another device. The vault keeps that file's master password.
+   * Throws `VaultExistsError` rather than overwrite.
+   */
+  static async restore(
+    db: VaultDb,
+    { header, vaultKey, data: snapshot }: OpenedBackup,
+    options: { deviceId?: string; pairedDevices?: PairedDevice[] } = {},
+  ): Promise<VaultRepository> {
+    const deviceId = options.deviceId ?? crypto.randomUUID();
+    const data: VaultData = {
+      ...structuredClone(snapshot),
+      pairedDevices: structuredClone(options.pairedDevices ?? []),
+    };
+    const blob = await sealVault(vaultKey, data);
+    await insertVault(db, { header, device: { id: 'device', deviceId }, blob });
+    void requestPersistentStorage();
+    return new VaultRepository(db, deviceId, header.createdAt, {
+      key: vaultKey,
+      data,
+      iv: blob.iv,
+    });
   }
 
   /** Throws `NoVaultError`, `WrongPasswordError` or `DecryptionError`. */
@@ -123,7 +168,11 @@ export class VaultRepository {
     const key = await unlockVault(header, password);
     const data = await openVaultBlob(key, blob);
     void requestPersistentStorage();
-    return new VaultRepository(db, device.deviceId, { key, data, iv: blob.iv });
+    return new VaultRepository(db, device.deviceId, header.createdAt, {
+      key,
+      data,
+      iv: blob.iv,
+    });
   }
 
   get isLocked(): boolean {
@@ -293,6 +342,114 @@ export class VaultRepository {
     });
   }
 
+  /** When the vault was made, on whichever device that was. */
+  get createdAt(): number {
+    return this.#createdAt;
+  }
+
+  /** Every record and deletion marker, as sync sends it. */
+  snapshot(): Snapshot {
+    return structuredClone(toSnapshot(this.#data()));
+  }
+
+  /** The text of an encrypted backup file. Paired devices and their keys are left out. */
+  async exportBackup(): Promise<string> {
+    const session = this.#requireSession();
+    await session.queue;
+    const data: VaultData = { ...session.data, pairedDevices: [] };
+    const blob = await sealVault(session.key, data);
+    const { header } = await readVault(this.#db);
+    return serializeBackup({ header, blob });
+  }
+
+  /** Merges in a backup or another device's records. The newest copy of each wins. */
+  async merge(incoming: Snapshot): Promise<MergeSummary> {
+    return this.#write((data) => this.#mergeInto(data, incoming));
+  }
+
+  /**
+   * The saving half of a sync. It saves only if the result is the one both devices agreed on,
+   * and notes the time against the paired device.
+   */
+  async applySync(incoming: Snapshot, expectedHash: string, peerId: string): Promise<MergeSummary> {
+    return this.#write(async (data) => {
+      const summary = this.#mergeInto(data, incoming);
+      if ((await hashSnapshot(toSnapshot(data))) !== expectedHash) throw new SyncMismatchError();
+      const peer = data.pairedDevices.find((d) => d.id === peerId);
+      if (peer) peer.lastSyncAt = Date.now();
+      return summary;
+    });
+  }
+
+  /**
+   * Erases this vault and puts a backup in its place, along with that file's master password.
+   * This device keeps its ID and paired devices.
+   */
+  async replaceWith({ header, vaultKey, data: backup }: OpenedBackup): Promise<void> {
+    const session = this.#requireSession();
+    const run = session.queue.then(async () => {
+      const current = session.data;
+      const data: VaultData = {
+        ...structuredClone(backup),
+        pairedDevices: structuredClone(current.pairedDevices),
+      };
+      // Anything deleted here since the backup was made is stamped as new, or the next sync
+      // would delete it again.
+      const deleted = new Map(current.deletions.map((m) => [m.id, m]));
+      for (const record of [...data.profiles, ...data.sections, ...data.entries]) {
+        const marker = deleted.get(record.id);
+        deleted.delete(record.id);
+        if (!marker || marker.deletedAt < record.updatedAt) continue;
+        record.updatedAt = after(marker.deletedAt);
+        record.updatedBy = this.deviceId;
+      }
+      // The other deletes still stand.
+      for (const marker of data.deletions) deleted.delete(marker.id);
+      data.deletions.push(...structuredClone([...deleted.values()]));
+
+      const blob = await sealVault(vaultKey, data);
+      try {
+        await replaceVault(this.#db, session.iv, header, blob);
+      } catch (error) {
+        if (error instanceof VaultChangedError) this.lock();
+        throw error;
+      }
+      session.key = vaultKey;
+      session.data = data;
+      session.iv = blob.iv;
+      this.#createdAt = header.createdAt;
+    });
+    session.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  listPairedDevices(): PairedDevice[] {
+    return structuredClone(this.#data().pairedDevices);
+  }
+
+  /** Adds a device, or replaces the record of one that was paired before. */
+  async addPairedDevice(device: PairedDevice): Promise<void> {
+    const copy = structuredClone(device);
+    await this.#write((data) => {
+      upsert(data.pairedDevices, copy);
+    });
+  }
+
+  /** Forgets the device and its pairing key. */
+  async removePairedDevice(id: string): Promise<void> {
+    await this.#write((data) => {
+      data.pairedDevices = data.pairedDevices.filter((d) => d.id !== id);
+    });
+  }
+
+  #mergeInto(data: VaultData, incoming: Snapshot): MergeSummary {
+    const before = toSnapshot(data);
+    const merged = mergeSnapshots(before, structuredClone(incoming));
+    const summary = summarize(before, merged);
+    Object.assign(data, merged);
+    return summary;
+  }
+
   /** Takes the matching records out, leaving a deletion marker for each. */
   #remove(
     data: VaultData,
@@ -336,11 +493,11 @@ export class VaultRepository {
    * Applies `change` to a copy of the data, saves it, and only then makes it the current data. If
    * anything fails, both memory and disk are left as they were.
    */
-  async #write<T>(change: (draft: VaultData) => T): Promise<T> {
+  async #write<T>(change: (draft: VaultData) => T | Promise<T>): Promise<T> {
     const session = this.#requireSession();
     const run = session.queue.then(async () => {
       const draft = structuredClone(session.data);
-      const result = change(draft);
+      const result = await change(draft);
       const blob = await sealVault(session.key, draft);
       try {
         await replaceBlob(this.#db, session.iv, blob);

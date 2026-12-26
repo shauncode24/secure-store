@@ -37,3 +37,10 @@ export class NotFoundError extends Error {
 export class InvalidInputError extends Error {
   override name = 'InvalidInputError';
 }
+
+export class SyncMismatchError extends Error {
+  override name = 'SyncMismatchError';
+  constructor() {
+    super('Something didn’t match, so nothing was changed.');
+  }
+}
