@@ -1,0 +1,86 @@
+/*
+ * src/styles/colors.css: the ONLY file that may contain colour values (CLAUDE.md, rule 1).
+ * Every other CSS file and component uses these var(--color-…) tokens.
+ * Changing the colour scheme must only ever require editing this file.
+ * Starting values are estimated from the mockups in designs/ (docs/DESIGN.md, section 4).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Base */
+  --color-bg: #f2f5f4;
+  --color-surface: #fff;
+  --color-surface-muted: #f2f5f4;
+  --color-border: #e1e6e4;
+  --color-text: #14201c;
+  --color-text-muted: #5c6662;
+
+  /* Actions */
+  --color-primary: #136c57; /* green buttons */
+  --color-primary-soft: #d6eadf;
+  --color-on-primary: #fff;
+  --color-strong: #14201c; /* near-black buttons, toast */
+  --color-on-strong: #fff;
+  --color-accent: #1f1446; /* selection, focus, checkbox, slider */
+
+  /* Meaning */
+  --color-danger: #8f1e1e; /* solid red confirm buttons, error text */
+  --color-on-danger: #fff;
+  --color-danger-soft: #fdecec; /* pink cards, danger-soft buttons */
+  --color-warning-soft: #fff6e6;
+
+  /* Password strength meter */
+  --color-strength-weak: var(--color-danger);
+  --color-strength-strong: var(--color-primary);
+
+  /* Profile palette (users pick one of these for each profile) */
+  --color-profile-1: #136c57; /* green */
+  --color-profile-2: #7b3d5e; /* plum */
+  --color-profile-3: #34578c; /* blue */
+  --color-profile-4: #7a5530; /* brown */
+
+  /* Shadows / overlays */
+  --color-shadow: rgb(20 32 28 / 8%);
+  --color-scrim: rgb(20 32 28 / 66%); /* behind bottom sheets */
+}
+
+/*
+ * Dark mode: follows the device setting. Same token names, so no other file changes.
+ * No mockups exist for it; values keep the mockups' grey-green feel and were checked for
+ * WCAG AA contrast on the pairings the components use (text on bg/surface, text on fills).
+ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Base */
+    --color-bg: #0f1513;
+    --color-surface: #18201d;
+    --color-surface-muted: #212b27;
+    --color-border: #2e3a35;
+    --color-text: #e4ebe8;
+    --color-text-muted: #9ba7a2;
+
+    /* Actions */
+    --color-primary: #1d7f65;
+    --color-primary-soft: #1c3a31;
+    --color-on-primary: #fff;
+    --color-strong: #e4ebe8; /* "near-black" buttons invert to near-white on a dark page */
+    --color-on-strong: #0f1513;
+    --color-accent: #b3a8f5;
+
+    /* Meaning */
+    --color-danger: #e0726f; /* light enough to read as text on dark */
+    --color-on-danger: #0f1513; /* so text on the solid danger fill is dark */
+    --color-danger-soft: #3a1f20;
+    --color-warning-soft: #3a301c;
+
+    /* Profile palette: slightly lifted so tiles stand out from the dark page */
+    --color-profile-1: #1d7f65;
+    --color-profile-2: #9a5079;
+    --color-profile-3: #4a72b0;
+    --color-profile-4: #9a6c3e;
+
+    /* Shadows / overlays */
+    --color-shadow: rgb(0 0 0 / 40%);
+    --color-scrim: rgb(0 0 0 / 70%);
+  }
+}
