@@ -1,0 +1,16 @@
+/* Maps a stored token name to its colour. No inline styles, so the CSP stays strict. */
+[data-profile='profile-1'] {
+  background: var(--color-profile-1);
+}
+
+[data-profile='profile-2'] {
+  background: var(--color-profile-2);
+}
+
+[data-profile='profile-3'] {
+  background: var(--color-profile-3);
+}
+
+[data-profile='profile-4'] {
+  background: var(--color-profile-4);
+}

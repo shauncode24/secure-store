@@ -1,0 +1,54 @@
+.field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 70px;
+  padding: 10px 14px 10px 20px;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+}
+
+.value {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+  font-weight: 700;
+  white-space: pre-wrap;
+}
+
+.input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+  font-weight: 700;
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+}
+
+/* The card shows focus, since the input has no box of its own. */
+.field:focus-within {
+  border-color: var(--color-accent);
+}
+
+.input:focus-visible {
+  outline: 0;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+}

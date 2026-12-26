@@ -1,0 +1,98 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, 52px);
+  justify-content: space-between;
+  gap: 14px 8px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr 1.43fr 1fr;
+  gap: 9px;
+}
+
+.bar button {
+  min-height: 52px;
+  padding: 8px 4px;
+}
+
+.list {
+  padding: 0 12px 0 18px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 61px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+
+.rowOpen {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+
+.rowName,
+.resultName {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 10px 16px;
+}
+
+.entryTop,
+.entrySecret {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.entryText {
+  flex: 1;
+  min-width: 0;
+}
+
+.entryTitle {
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+
+.subtitle {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.none {
+  padding: 20px;
+}

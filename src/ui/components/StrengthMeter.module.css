@@ -1,0 +1,43 @@
+.meter {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 18px;
+}
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(3, 74px);
+  align-items: end;
+  gap: 7px;
+  height: 30px;
+}
+
+.bar {
+  border-radius: 10px;
+  background: var(--color-border);
+}
+
+.bar:nth-child(1) {
+  height: 14px;
+}
+
+.bar:nth-child(2) {
+  height: 22px;
+}
+
+.bar:nth-child(3) {
+  height: 30px;
+}
+
+.bar[data-filled='true'] {
+  background: var(--color-strength-strong);
+}
+
+.bars[data-level='weak'] .bar[data-filled='true'] {
+  background: var(--color-strength-weak);
+}
+
+.note {
+  padding: 16px 18px;
+}

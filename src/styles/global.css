@@ -47,6 +47,12 @@ button {
   cursor: pointer;
 }
 
+/* Edge adds its own reveal button, which would duplicate the app's Show buttons. */
+/* stylelint-disable-next-line selector-pseudo-element-no-unknown, selector-no-vendor-prefix */
+input::-ms-reveal {
+  display: none;
+}
+
 code,
 kbd,
 pre {

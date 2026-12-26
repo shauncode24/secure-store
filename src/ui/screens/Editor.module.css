@@ -1,0 +1,21 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.toggle button {
+  min-height: 52px;
+}
+
+.preview {
+  padding: 18px 20px;
+  font-size: 22px;
+  text-align: center;
+}
