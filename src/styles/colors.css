@@ -42,6 +42,10 @@
   /* Shadows / overlays */
   --color-shadow: rgb(20 32 28 / 8%);
   --color-scrim: rgb(20 32 28 / 66%); /* behind bottom sheets */
+
+  /* QR codes stay dark on light in both themes, or cameras cannot read them */
+  --color-qr-dark: #14201c;
+  --color-qr-light: #fff;
 }
 
 /*

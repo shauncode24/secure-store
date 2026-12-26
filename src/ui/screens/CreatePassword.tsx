@@ -10,9 +10,10 @@ import styles from './Onboarding.module.css';
 
 interface Props {
   onCreate: (password: string) => Promise<void>;
+  onBack: () => void;
 }
 
-export function CreatePassword({ onCreate }: Props) {
+export function CreatePassword({ onCreate, onBack }: Props) {
   const [password, setPassword] = useState('');
   const [again, setAgain] = useState('');
   const [shown, setShown] = useState(false);
@@ -64,6 +65,9 @@ export function CreatePassword({ onCreate }: Props) {
             </label>
             <Button type="submit" variant="strong" block disabled={!ready}>
               {busy ? 'Creating…' : 'Create vault'}
+            </Button>
+            <Button block disabled={busy} onClick={onBack}>
+              Back
             </Button>
           </>
         }

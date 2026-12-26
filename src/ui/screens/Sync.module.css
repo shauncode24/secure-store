@@ -1,0 +1,60 @@
+.words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 26px 20px;
+  font-size: 28px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.status {
+  padding: 24px 20px;
+  font-weight: 700;
+}
+
+.qr {
+  padding: 12px;
+}
+
+.code {
+  padding: 16px 20px;
+  font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+  font-size: 18px;
+  line-height: 1.8;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 18px;
+}
+
+.heading {
+  font-size: 18px;
+}
+
+.device {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 61px;
+}
+
+.device + .device {
+  border-top: 1px solid var(--color-border);
+}
+
+.devices {
+  padding: 0 12px 0 18px;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

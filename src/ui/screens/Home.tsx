@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ID, Profile, Section } from '../../model/types.ts';
+import { lastSync, overdueReminder } from '../../state/reminder.ts';
 import { Button } from '../components/Button.tsx';
 import { Card, EmptyCard } from '../components/Card.tsx';
 import { AddTile, ProfileTile } from '../components/ProfileTile.tsx';
@@ -19,12 +20,21 @@ interface Props {
 type ProfileDialog = 'new' | 'edit' | 'delete';
 
 export function Home({ profiles, profile, onSelect }: Props) {
-  const { repo, open, lock } = useVault();
+  const { repo, open, lock, lastExportAt } = useVault();
   const [profileDialog, setProfileDialog] = useState<ProfileDialog>();
   const [sectionDialog, setSectionDialog] = useState<SectionDialog>();
 
   const sections: Section[] = profile ? repo.listSections(profile.id) : [];
   const entries = profile ? repo.listProfileEntries(profile.id) : [];
+  const paired = repo.listPairedDevices();
+  const reminder =
+    profiles.some((p) => repo.listProfileEntries(p.id).length > 0) &&
+    overdueReminder({
+      createdAt: repo.createdAt,
+      lastExportAt,
+      paired: paired.length > 0,
+      lastSyncAt: lastSync(paired),
+    });
   const close = () => {
     setProfileDialog(undefined);
   };
@@ -55,7 +65,7 @@ export function Home({ profiles, profile, onSelect }: Props) {
               open({ screen: 'settings' });
             }}
           >
-            Backup
+            Sync
           </Button>
         </nav>
       }
@@ -73,6 +83,18 @@ export function Home({ profiles, profile, onSelect }: Props) {
           </Button>
         }
       />
+      {reminder && (
+        <Card tone="warning" className={styles.reminder}>
+          <p>{reminder}</p>
+          <Button
+            onClick={() => {
+              open({ screen: 'settings' });
+            }}
+          >
+            Sync
+          </Button>
+        </Card>
+      )}
       <div className={styles.tiles}>
         {profiles.map((p) => (
           <ProfileTile

@@ -7,6 +7,7 @@ import { VaultContext, type Route, type VaultContextValue } from './context.ts';
 import { EntryDetail } from './screens/EntryDetail.tsx';
 import { EntryEditor } from './screens/EntryEditor.tsx';
 import { Home } from './screens/Home.tsx';
+import { PairDevice } from './screens/PairDevice.tsx';
 import { Search } from './screens/Search.tsx';
 import { SectionEntries } from './screens/SectionEntries.tsx';
 import { Settings } from './screens/Settings.tsx';
@@ -16,9 +17,13 @@ interface Props {
   lock: (reason?: string) => void;
   autoLock: AutoLockMinutes;
   setAutoLock: (minutes: AutoLockMinutes) => void;
+  holdIdle: () => () => void;
+  lastExportAt: number | undefined;
+  markExported: () => void;
 }
 
-export function Vault({ repo, lock, autoLock, setAutoLock }: Props) {
+export function Vault(props: Props) {
+  const { repo, lock, autoLock, setAutoLock, holdIdle, lastExportAt, markExported } = props;
   const [stack, setStack] = useState<Route[]>([{ screen: 'home' }]);
   const [version, setVersion] = useState(0);
   const [profileId, setProfileId] = useState<ID>();
@@ -37,6 +42,9 @@ export function Vault({ repo, lock, autoLock, setAutoLock }: Props) {
       lock,
       autoLock,
       setAutoLock,
+      holdIdle,
+      lastExportAt,
+      markExported,
       refresh: () => {
         setVersion((v) => v + 1);
       },
@@ -48,7 +56,7 @@ export function Vault({ repo, lock, autoLock, setAutoLock }: Props) {
         setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
       },
     }),
-    [repo, version, lock, autoLock, setAutoLock],
+    [repo, version, lock, autoLock, setAutoLock, holdIdle, lastExportAt, markExported],
   );
 
   const profiles = repo.listProfiles();
@@ -68,6 +76,8 @@ export function Vault({ repo, lock, autoLock, setAutoLock }: Props) {
         return profile && <Search profile={profile} query={query} onQuery={setQuery} />;
       case 'settings':
         return <Settings profileCount={profiles.length} />;
+      case 'pair':
+        return <PairDevice />;
     }
   }
 

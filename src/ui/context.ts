@@ -9,7 +9,8 @@ export type Route =
   | { screen: 'entry'; entryId: ID }
   | { screen: 'editor'; sectionId: ID; entryId?: ID }
   | { screen: 'search' }
-  | { screen: 'settings' };
+  | { screen: 'settings' }
+  | { screen: 'pair' };
 
 export interface VaultContextValue {
   repo: VaultRepository;
@@ -22,6 +23,10 @@ export interface VaultContextValue {
   lock: (reason?: string) => void;
   autoLock: AutoLockMinutes;
   setAutoLock: (minutes: AutoLockMinutes) => void;
+  /** Gives idle auto-lock more time, while waiting for the other device. Returns the undo. */
+  holdIdle: () => () => void;
+  lastExportAt: number | undefined;
+  markExported: () => void;
 }
 
 export const VaultContext = createContext<VaultContextValue | null>(null);
