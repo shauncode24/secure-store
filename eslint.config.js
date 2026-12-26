@@ -43,5 +43,9 @@ export default defineConfig([
     extends: [js.configs.recommended],
     languageOptions: { globals: globals.node },
   },
+  {
+    files: ['src/pwa/sw.js'],
+    languageOptions: { globals: globals.serviceworker },
+  },
   prettier,
 ]);
