@@ -13,8 +13,13 @@ export interface DeviceRecord {
   deviceId: string;
 }
 
+export interface SettingsRecord {
+  id: 'settings';
+  autoLockMinutes: number;
+}
+
 interface Schema extends DBSchema {
-  meta: { key: string; value: VaultHeader | DeviceRecord };
+  meta: { key: string; value: VaultHeader | DeviceRecord | SettingsRecord };
   vault: { key: string; value: VaultBlob };
 }
 
