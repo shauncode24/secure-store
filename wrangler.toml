@@ -1,0 +1,9 @@
+# The Pages project. Deploy with: npm run build && npx wrangler pages deploy
+name = "secure-store"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayRoom"
+script_name = "secure-store-relay"
