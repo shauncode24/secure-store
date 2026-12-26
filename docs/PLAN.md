@@ -127,8 +127,9 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 - Unit tests: round-trips, a wrong password fails, tampered ciphertext fails, and every write gets a fresh IV.
 
 ### Phase 2: Storage layer (1 day)
-- IndexedDB stores: `meta` (vault header) and `records` (encrypted blobs).
-- A repository API: `listProfiles()`, `getSection()`, `putEntry()`, and so on. It encrypts on write and decrypts on read.
+- **The whole vault is stored as a single encrypted blob** (all profiles, sections, entries and deletion markers together), rewritten on every save. Nothing about its contents, not even the number of entries, is readable on disk, and each save is all-or-nothing.
+- IndexedDB stores: `meta` (vault header) and `vault` (the encrypted blob).
+- A repository API: `listProfiles()`, `getSection()`, `putEntry()`, and so on. It decrypts the blob into memory on unlock, reads from memory, and re-encrypts and saves the whole blob on every write.
 - Request persistent storage with `navigator.storage.persist()` so the browser does not evict the data.
 
 ### Phase 3: UI, MVP features (3–5 days)

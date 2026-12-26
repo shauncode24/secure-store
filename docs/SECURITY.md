@@ -40,7 +40,7 @@ random vaultKey (256-bit, generated once) ◄───────────�
 
 - **Why wrap a vault key** instead of encrypting directly with the KEK: changing the master password only re-wraps 32 bytes, and it makes Face ID / passkey unlock possible later.
 - **IVs:** always 12 random bytes from `crypto.getRandomValues`, never reused. A single vault key is fine for far more than 2³² writes.
-- **AAD:** the vault format version and record ID are bound as AAD, which prevents rollback and swapping of records.
+- **AAD:** the vault format version and blob ID are bound as AAD, so the ciphertext cannot be relabelled as another format or kind of data.
 - **KDF parameters** are stored in the header, so they can be raised later (re-wrap on next unlock).
 - **Key objects:** imported as `extractable: false` wherever WebCrypto allows it.
 - **Master password strength:** zxcvbn-style estimation at setup. Refuse anything below roughly 60 bits, and suggest a generated passphrase.

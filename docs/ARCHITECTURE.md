@@ -126,18 +126,22 @@ IndexedDB database `secure-store`:
   "version": 1,
   "kdf": { "alg": "argon2id", "memKiB": 65536, "iterations": 3, "parallelism": 1, "salt": "<base64 16B>" },
   "wrappedVaultKey": { "iv": "<base64 12B>", "ct": "<base64>" },
-  "verifier": { "iv": "...", "ct": "..." },
-  "createdAt": 1735200000000
+  "createdAt": 1735200000000,
+  "updatedAt": 1735200000000
 }
 ```
 
-**Store `records`** (one row per profile, section or entry):
+There is no separate password verifier: unwrapping `wrappedVaultKey` is authenticated by AES-GCM, so it fails on a wrong password. `updatedAt` changes with the master password, so sync can tell which header is newer.
+
+**Store `vault`** (one record: the whole vault as a single encrypted blob):
 ```json
-{ "id": "<uuid>", "kind": "entry", "iv": "<base64 12B>", "ct": "<base64>", "v": 1 }
+{ "id": "vault", "iv": "<base64 12B>", "ct": "<base64>", "v": 1 }
 ```
-- `kind` is the only field stored in plaintext. Everything else (names, profile/section links, timestamps) is inside `ct`.
-- **AAD** (additional authenticated data) = `id + kind + v`. This means an attacker cannot swap ciphertexts between records without detection.
-- To avoid leaking even the profile structure, an alternative is to store the **whole vault as one encrypted blob**. That is simpler, and fine for a household-sized dataset (a few thousand entries). **Recommended for v1:** a single-blob vault, rewritten on every save. It has no metadata leakage, gives atomic writes, and makes backup a direct copy of the blob.
+- The plaintext inside `ct` is one JSON document holding every profile, section, entry, paired device and deletion marker.
+- Every save rewrites the whole blob with a fresh IV. This is fine for a household-sized dataset (a few thousand entries).
+- Nothing about the contents, including how many entries there are, is readable on disk. Only the approximate total size shows.
+- Each save is atomic, and a backup file is a direct copy of the header and blob.
+- **AAD** (additional authenticated data) binds the blob to its ID, kind and format version `v`.
 
 ## 5. Session lifecycle
 
