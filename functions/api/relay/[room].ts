@@ -17,7 +17,7 @@ export function onRequest({ request, params, env }: Context): Response | Promise
   }
   // Another website must not be able to use this login to open rooms.
   const origin = request.headers.get('Origin');
-  if (!origin || new URL(origin).host !== new URL(request.url).host) {
+  if (!origin || !URL.canParse(origin) || new URL(origin).host !== new URL(request.url).host) {
     return new Response('Forbidden', { status: 403 });
   }
   return env.RELAY.get(env.RELAY.idFromName(room)).fetch(request);

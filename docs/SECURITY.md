@@ -125,10 +125,10 @@ If an attacker can change the JavaScript Cloudflare serves, the next time you un
 - [ ] DevTools Network tab shows zero requests after load, while unlocked and in use, except the relay WebSocket during a sync
 - [ ] During a sync, the relay sees only ciphertext (log the frames in a test build), and vault data goes only over the WebRTC channel
 - [ ] Sync fails cleanly when the devices are on different networks, with no internet fallback
-- [ ] The relay rejects a third connection, oversized messages and replayed messages
-- [ ] Unpairing a device stops it from joining the room
+- [ ] The relay rejects a third connection and oversized messages, and the devices reject replayed messages
+- [ ] After a device is removed, it can no longer sync with the device that removed it
 - [ ] IndexedDB contains no readable names, emails or passwords
-- [ ] CSP has no violations in the console; securityheaders.com shows grade A
+- [ ] CSP has no violations in the console, and the deployed site sends the headers in section 5 (check in DevTools: securityheaders.com would only see the Access sign-in page)
 - [ ] Cloudflare Access blocks an incognito window that is not logged in, on both the production URL and a preview URL
 - [ ] On the iPhone, the app installs from the Home Screen and works in airplane mode
 - [ ] No backups saved to iCloud Drive
