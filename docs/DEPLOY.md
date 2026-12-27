@@ -14,32 +14,34 @@ npx wrangler pages project create secure-store --production-branch main
 
 If Cloudflare says the name is taken, pick another and change `name` in [wrangler.toml](../wrangler.toml).
 
-## 2. Cloudflare Access, before the first visit
-
-Both the live address and the preview addresses need a policy. In the dashboard:
-
-1. **Workers & Pages** → your project → **Settings** → **Enable access policy**. This covers previews only.
-2. Select **Manage** on that policy, then **Access** → **Applications** → your project → **Configure**.
-3. Under **Public hostname**, delete the `*` in **Subdomain** and save (change the application name if asked). This now covers `<project>.pages.dev`.
-4. Back in the Pages project, **Settings** → **Enable access policy** again, for the previews.
-5. Check that there are two applications, for `<project>.pages.dev` and `*.<project>.pages.dev`, and that each allows only your email. Set the session to 24 hours.
-
-Cloudflare's own page for this is [Pages known issues](https://developers.cloudflare.com/pages/platform/known-issues/); follow it if the dashboard has changed.
-
-Also turn off anything that injects scripts: Web Analytics, Rocket Loader, email obfuscation and Zaraz.
+## 2. Upload
 
 ```sh
 npx wrangler pages deploy
 ```
 
-Then open the address in a private window and check that it asks you to sign in.
+Keep Web Analytics, Rocket Loader, email obfuscation and Zaraz off, because they inject scripts.
 
 ## 3. Install
 
-- **iPhone:** open the address in Safari, sign in, Share → Add to Home Screen, then open the new icon. Set up the vault only inside that icon.
+- **iPhone:** open the address in Safari, Share → Add to Home Screen, then open the new icon. Set up the vault only inside that icon.
 - **Laptop:** open the address in Edge or Chrome and use the address bar's install button.
 
 Windows may ask whether the browser can use the local network. Allow it on private networks, or sync cannot connect.
+
+## Optional: require sign-in
+
+Cloudflare Access can put a sign-in in front of the site. **It is not set up here**, because Zero Trust asks for billing details, even on the free plan (SECURITY.md, section 5). The dashboard changes often, and these steps have not been completed once.
+
+Choose the **Free** Zero Trust plan first, then:
+
+1. **Workers & Pages** → your project → **Settings** → **Restrict previews** (under **Preview access**). This covers previews only.
+2. Select **Manage** on that policy, then **Access** → **Applications** → your project → **Configure**.
+3. The **Subdomain** field there is locked, so create a second application for the main address: **Create new application** → **Self-hosted**, with `<project>.pages.dev` as the public hostname and the subdomain empty.
+4. Give it an **Allow** policy that includes only your email.
+5. Check that there are two applications, for `<project>.pages.dev` and `*.<project>.pages.dev`, and that each allows only your email. Set the session to 24 hours.
+
+Cloudflare's own page for this is [Pages known issues](https://developers.cloudflare.com/pages/platform/known-issues/); follow it if the dashboard has changed.
 
 ## Updating
 

@@ -5,7 +5,7 @@
  * Starting values are estimated from the mockups in designs/ (docs/DESIGN.md, section 4).
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Base */
   --color-bg: #f2f5f4;
@@ -49,42 +49,48 @@
 }
 
 /*
- * Dark mode: follows the device setting. Same token names, so no other file changes.
+ * Dark mode. state/theme.ts sets data-theme from the choice in the app, or else from the device.
+ * Same token names, so no other file changes.
  * No mockups exist for it; values keep the mockups' grey-green feel and were checked for
  * WCAG AA contrast on the pairings the components use (text on bg/surface, text on fills).
  */
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* Base */
-    --color-bg: #0f1513;
-    --color-surface: #18201d;
-    --color-surface-muted: #212b27;
-    --color-border: #2e3a35;
-    --color-text: #e4ebe8;
-    --color-text-muted: #9ba7a2;
+:root[data-theme='dark'] {
+  color-scheme: dark;
 
-    /* Actions */
-    --color-primary: #1d7f65;
-    --color-primary-soft: #1c3a31;
-    --color-on-primary: #fff;
-    --color-strong: #e4ebe8; /* "near-black" buttons invert to near-white on a dark page */
-    --color-on-strong: #0f1513;
-    --color-accent: #b3a8f5;
+  /* Base */
+  --color-bg: #0f1513;
+  --color-surface: #18201d;
+  --color-surface-muted: #212b27;
+  --color-border: #2e3a35;
+  --color-text: #e4ebe8;
+  --color-text-muted: #9ba7a2;
 
-    /* Meaning */
-    --color-danger: #e0726f; /* light enough to read as text on dark */
-    --color-on-danger: #0f1513; /* so text on the solid danger fill is dark */
-    --color-danger-soft: #3a1f20;
-    --color-warning-soft: #3a301c;
+  /* Actions */
+  --color-primary: #1d7f65;
+  --color-primary-soft: #1c3a31;
+  --color-on-primary: #fff;
+  --color-strong: #e4ebe8; /* "near-black" buttons invert to near-white on a dark page */
+  --color-on-strong: #0f1513;
+  --color-accent: #b3a8f5;
 
-    /* Profile palette: slightly lifted so tiles stand out from the dark page */
-    --color-profile-1: #1d7f65;
-    --color-profile-2: #9a5079;
-    --color-profile-3: #4a72b0;
-    --color-profile-4: #9a6c3e;
+  /* Meaning */
+  --color-danger: #e0726f; /* light enough to read as text on dark */
+  --color-on-danger: #0f1513; /* so text on the solid danger fill is dark */
+  --color-danger-soft: #3a1f20;
+  --color-warning-soft: #3a301c;
 
-    /* Shadows / overlays */
-    --color-shadow: rgb(0 0 0 / 40%);
-    --color-scrim: rgb(0 0 0 / 70%);
-  }
+  /* Profile palette: slightly lifted so tiles stand out from the dark page */
+  --color-profile-1: #1d7f65;
+  --color-profile-2: #9a5079;
+  --color-profile-3: #4a72b0;
+  --color-profile-4: #9a6c3e;
+
+  /* Shadows / overlays */
+  --color-shadow: rgb(0 0 0 / 40%);
+  --color-scrim: rgb(0 0 0 / 70%);
+}
+
+/* Until the theme is set, the browser's own page colour shows, in the device's light or dark. */
+:root:not([data-theme]) {
+  color-scheme: light dark;
 }

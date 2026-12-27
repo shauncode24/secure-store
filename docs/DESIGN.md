@@ -68,7 +68,7 @@ Build these once and reuse them everywhere:
 
 ## 3. Visual language
 
-- **Theme:** light, as in the mockups: pale grey-green page background, white cards. A dark theme follows the device setting (see section 6).
+- **Theme:** light, as in the mockups: pale grey-green page background, white cards. A dark theme follows the device setting, or can be chosen in the app (see section 6).
 - **Cards:** white, thin light border, radius about 14 px, generous padding.
 - **Layout:** mobile-first, single column. Full-width actions pinned at the bottom of the screen, in thumb reach. Larger and landscape screens rearrange the same parts (section 6, Screen sizes).
 - **Tints for meaning:** pink = destructive or danger. Cream = caution (weak/fair password strength). Red text = errors.
@@ -159,7 +159,8 @@ Built in the same visual language, from the shared components in section 2.
   - A "Keep this screen open" hint while it runs.
 
 ### Others
-- **Dark mode:** follows the device's light/dark setting (`prefers-color-scheme`). It uses the same tokens, with dark values in the `@media (prefers-color-scheme: dark)` block of `colors.css`. Dark grey-green page, slightly lighter cards. Near-black buttons and the toast invert to near-white with dark text, and solid red buttons use a lighter red with dark text. No mockups exist for it, so the values were checked for WCAG AA contrast.
+- **Dark mode:** follows the device’s light/dark setting unless one is chosen under Appearance. It uses the same tokens, with dark values in the `:root[data-theme='dark']` block of `colors.css`. Dark grey-green page, slightly lighter cards. Near-black buttons and the toast invert to near-white with dark text, and solid red buttons use a lighter red with dark text. No mockups exist for it, so the values were checked for WCAG AA contrast.
+- **Appearance:** a card on Sync and backup, above App version, with three buttons: **Auto** (the default) / **Light** / **Dark**, styled like Manual / Random. The choice applies to every screen, including the lock screen, and belongs to this device.
 - **Template picker (sheet):** a list of Login / Wi-Fi / Card / Blank, each with its fields in muted text. The selected row is ticked.
 - **Characters picker (sheet):** four toggles (A–Z, a–z, 0–9, symbols) in the style of the earlier generator mockup's chips. At least one must stay on.
 - **Auto-lock picker (sheet):** 1 / 5 / 15 minutes of inactivity. The app always locks as soon as it is hidden, so there is no "Immediately" choice.

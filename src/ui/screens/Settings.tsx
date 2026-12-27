@@ -11,6 +11,7 @@ import { Card } from '../components/Card.tsx';
 import { FieldCard } from '../components/FieldCard.tsx';
 import { FileButton } from '../components/FileButton.tsx';
 import { ErrorText, Screen, ScreenHeader } from '../components/Screen.tsx';
+import { ThemeCard } from '../components/ThemeCard.tsx';
 import { VersionCard } from '../components/VersionCard.tsx';
 import { useVault } from '../context.ts';
 import { count } from '../format.ts';
@@ -222,6 +223,7 @@ export function Settings({ profileCount }: { profileCount: number }) {
       <FieldCard label="Replace from file" tone="danger" actions={choose('replace')}>
         Erases this vault first
       </FieldCard>
+      <ThemeCard />
       <VersionCard />
 
       {dialog?.kind === 'autoLock' && (

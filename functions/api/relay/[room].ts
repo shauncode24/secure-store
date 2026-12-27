@@ -1,5 +1,5 @@
 // GET /api/relay/<64 hex characters>, upgraded to a WebSocket in that relay room. It sits on the
-// app's own origin, so Cloudflare Access protects it. Nothing is logged.
+// app's own origin. Nothing is logged.
 
 interface Context {
   request: Request;

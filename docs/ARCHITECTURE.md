@@ -17,7 +17,7 @@
                  │ WSS: encrypted connection-setup messages     │ the ONLY path vault data takes
                  │      (during a sync only)                    ▼
        ┌─────────┴──────────┐                          ┌──────────────────┐
-       │ Cloudflare Access  │  ← only you get through   │  Your other      │
+       │ Public address     │  ← serves code only       │  Your other      │
        ├────────────────────┤                          │  device          │
        │ Cloudflare Pages   │  ← serves the built app   └──────────────────┘
        │ + relay (Durable   │  ← forwards setup messages,
@@ -40,7 +40,7 @@
 | Storage | IndexedDB via `idb` | Stores binary blobs, has a large quota, and works on mobile |
 | Offline | Service worker (custom, or `vite-plugin-pwa`) | Installable app that runs offline |
 | Tests | Vitest + Playwright | Unit tests for crypto and storage, E2E tests for flows |
-| Hosting | Cloudflare Pages + Cloudflare Access | Static hosting with zero-trust gating |
+| Hosting | Cloudflare Pages | Static hosting. Cloudflare Access is optional and not used (SECURITY.md, section 5) |
 | Sync relay | Pages Function + Durable Object (Workers free plan) | Holds a WebSocket "room" for two devices and forwards messages. Keeps nothing in storage. |
 | Device-to-device | WebRTC data channel, no STUN/TURN | Direct, encrypted (DTLS) link over the local network |
 | QR codes | `qrcode-generator` (draw) + `jsqr` (read) | Small, no dependencies. iOS Safari has no `BarcodeDetector`. |
@@ -174,7 +174,7 @@ Locked ──(master password)──► derive KEK (Argon2id) ──► unwrap v
    - `roomId`: which relay room to join. It reveals nothing about the key.
    - `signalKey`: AES-GCM key for signalling messages.
    - `dataKey`: AES-GCM key for vault data on the data channel.
-3. Both open a WebSocket to `wss://<project>.pages.dev/api/relay/<roomId>`. This is the same origin as the app, so the Access cookie is sent. The relay forwards messages between the two sockets in the room.
+3. Both open a WebSocket to `wss://<project>.pages.dev/api/relay/<roomId>`. This is the same origin as the app. The relay forwards messages between the two sockets in the room.
 4. The devices exchange a WebRTC offer, answer and ICE candidates through the relay, **each encrypted with `signalKey`** and carrying a timestamp and nonce so old messages can't be replayed. The relay sees only ciphertext.
 5. WebRTC is created with `iceServers: []`, so only local-network candidates are used. **If the devices aren't on the same LAN, the connection fails. It never falls back to an internet route.**
 6. The DTLS fingerprint is inside the encrypted offer and answer, so nobody, including the relay, can sit in the middle.
@@ -203,9 +203,9 @@ Locked ──(master password)──► derive KEK (Argon2id) ──► unwrap v
 - `public/_headers` sets the security headers (SECURITY.md, section 5). Steps: [DEPLOY.md](DEPLOY.md).
 - The service worker (`src/pwa/sw.js`), manifest and icons are produced by `build/pwa.ts`, with colours read from `colors.css`.
 - Hostname: `<project>.pages.dev` (no custom domain). `.dev` is HSTS-preloaded, so browsers always use HTTPS.
-- A Cloudflare Access application (Zero Trust, free plan) covers `<project>.pages.dev` **and** `*.<project>.pages.dev`, so preview deploys are protected too. The policy allows only your email, with a one-time PIN, or better, a passkey-backed IdP.
-- `index.html` uses `<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`, so the manifest request carries the Access cookie and iOS can install the app.
-- **Relay:** `relay/` is a separate Worker that defines the `RelayRoom` Durable Object. It is deployed with `wrangler deploy`. The Pages project binds to it (`script_name = "secure-store-relay"`), and `functions/api/relay/[room].ts` upgrades the request and hands it to the room. The relay Worker has **no public route of its own**, so it's reachable only through the Access-protected Pages origin.
+- There is no Cloudflare Access application (PLAN.md, decision D1), so the address is public. It serves only code.
+- `index.html` uses `<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`, so that the install would still work behind Access.
+- **Relay:** `relay/` is a separate Worker that defines the `RelayRoom` Durable Object. It is deployed with `wrangler deploy`. The Pages project binds to it (`script_name = "secure-store-relay"`), and `functions/api/relay/[room].ts` upgrades the request and hands it to the room. The relay Worker has **no public route of its own**, so it's reachable only through the Pages address.
 - **Local-only alternative:** `npm run build && npx serve dist` on localhost, or open the PWA after it has been installed once. Everything except sync works without hosting.
 
 ## 8. Styling and colours

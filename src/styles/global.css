@@ -50,6 +50,12 @@ button {
   cursor: pointer;
 }
 
+/* No flash of the light theme on a dark device before the theme is set. */
+:root:not([data-theme]) body {
+  visibility: hidden;
+  background: transparent;
+}
+
 /* Edge adds its own reveal button, which would duplicate the app's Show buttons. */
 /* stylelint-disable-next-line selector-pseudo-element-no-unknown, selector-no-vendor-prefix */
 input::-ms-reveal {

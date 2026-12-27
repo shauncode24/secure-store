@@ -10,7 +10,7 @@ function tokens(css: string): Tokens {
 }
 
 export function readColors(css: string): { light: Tokens; dark: Tokens } {
-  const [light = '', dark = ''] = css.split('@media (prefers-color-scheme: dark)');
+  const [light = '', dark = ''] = css.split(":root[data-theme='dark']");
   return { light: tokens(light), dark: { ...tokens(light), ...tokens(dark) } };
 }
 

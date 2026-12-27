@@ -16,10 +16,11 @@
 | Relay (or Cloudflare) reads or tampers with sync | ✅ | Signalling is encrypted and authenticated with the pairing key. Vault data never touches the relay. The DTLS fingerprint inside the encrypted offer blocks man-in-the-middle attacks. A compromised relay can only stop sync from working. |
 | Someone on the same Wi-Fi intercepts sync | ✅ | WebRTC DTLS, plus a second layer of AES-GCM with `dataKey`. They would need the pairing key. |
 | Sync data routed over the internet | ✅ | No STUN or TURN servers are configured, so only local-network connections are possible. |
-| Pairing QR code photographed by someone else | ⚠️ | The key alone isn't enough: they would also need your Cloudflare Access login, be on your Wi-Fi, and know your master password to read anything. Pair privately, and unpair if you suspect a leak. |
+| Pairing QR code photographed by someone else | ⚠️ | **The pairing key is enough to receive your vault.** Someone who has it, is on your Wi-Fi and connects while you tap Sync could read every entry, or change them, **without your master password**. Pair privately, and if the code may have been seen, remove the device and pair again. |
 | Laptop or phone stolen while **locked** | ✅ | Vault encrypted with AES-256-GCM. The key is derived with Argon2id from the master password. |
 | Backup file leaked | ✅ | Same encryption as the vault. It is only as strong as the master password. |
-| Stranger finds the URL | ✅ | Cloudflare Access blocks them before any code loads. Even without Access, they get an empty app with no data. |
+| Stranger finds the URL | ✅ | They get an empty app with no data. Cloudflare Access is not used (section 5), so they can load it. |
+| Stranger uses the relay | ⚠️ | They cannot find your room without the pairing key. Heavy use could exhaust the free plan’s daily limits, which stops sync until they reset. |
 | Brute-forcing a weak master password | ⚠️ | Argon2id slows guessing down. **A strong passphrase (5 or more random words) is still required.** |
 | **Malicious code served from hosting**, because your Cloudflare or Git account is compromised | ⚠️ | This is the biggest real risk of any hosted web app. See section 6. |
 | Device unlocked and left unattended | ⚠️ | Auto-lock on inactivity or when the tab is hidden. Lock manually. |
@@ -87,14 +88,14 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
 - `connect-src` allows only the app's own origin: the service worker fetching app files, and the relay WebSocket during a sync. `'self'` covers the relay's `wss://` address in current Safari, Edge and Chrome (very old Safari did not; this app needs iOS 17 or later). WebRTC itself isn't controlled by CSP. It is locked down by using no ICE servers.
 - `camera=(self)` lets the pairing screen scan a QR code. The camera is only started on that screen, and stopped as soon as a code is read.
 - `'wasm-unsafe-eval'` is needed for Argon2 WASM. No `unsafe-inline` and no `unsafe-eval`.
-- **Cloudflare Access** in front of the whole site: allow only your email, with a session of about 24 h, using a one-time PIN or a passkey/hardware-key IdP. The application must cover both `<project>.pages.dev` and `*.<project>.pages.dev`, because otherwise every preview deployment is publicly reachable.
+- **Cloudflare Access is not used** (decided 2026-12-27): setting up Zero Trust asks for billing details, even on the free plan. The app and relay are therefore public. Nothing of yours is served from them. To add it later, see [DEPLOY.md](DEPLOY.md), “Optional: require sign-in”.
 - No custom domain is used. `.pages.dev` is on the HSTS preload list, so the HSTS header is extra protection only.
 - Turn off Cloudflare features that inject scripts: Web Analytics auto-inject, Rocket Loader, email obfuscation, Zaraz.
 
 **Relay hardening**
-- Reachable only at `/api/relay/*` on the Access-protected Pages origin. The relay Worker has no public route.
+- Reachable only at `/api/relay/*` on the Pages address. The relay Worker has no public route of its own.
 - A room accepts at most 2 connections. Messages are capped at 16 KB, with at most 50 per session, and the room closes 2 minutes after opening.
-- The Pages Function also refuses requests from any other website's origin.
+- The Pages Function also refuses requests from any other website’s origin. This stops other websites using your browser, not someone running their own program.
 - **Nothing is written to Durable Object storage**, and message contents are never logged. Rooms live in memory only.
 - The relay accepts only an exact path format (`/api/relay/<64 hex chars>`) and only WebSocket upgrades.
 
@@ -128,8 +129,7 @@ If an attacker can change the JavaScript Cloudflare serves, the next time you un
 - [ ] The relay rejects a third connection and oversized messages, and the devices reject replayed messages
 - [ ] After a device is removed, it can no longer sync with the device that removed it
 - [ ] IndexedDB contains no readable names, emails or passwords
-- [ ] CSP has no violations in the console, and the deployed site sends the headers in section 5 (check in DevTools: securityheaders.com would only see the Access sign-in page)
-- [ ] Cloudflare Access blocks an incognito window that is not logged in, on both the production URL and a preview URL
+- [ ] CSP has no violations in the console, and securityheaders.com shows grade A
 - [ ] On the iPhone, the app installs from the Home Screen and works in airplane mode
 - [ ] No backups saved to iCloud Drive
 - [ ] Auto-lock works on timeout and when switching tabs or apps (on the phone too)

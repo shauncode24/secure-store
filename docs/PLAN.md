@@ -86,7 +86,7 @@ Context: **you are the only user**, the phone is an **iPhone**, the laptop runs 
 
 | ID | Decision | Choice |
 |----|----------|--------|
-| D1 | Hosting model | **Cloudflare Pages on `<project>.pages.dev`**, with **Cloudflare Access** in front, so only your email can load it. The `.dev` domain is already HSTS-preloaded, so HTTPS is always forced. Also keep a **local-only build** for running with no hosting at all. |
+| D1 | Hosting model | **Cloudflare Pages on `<project>.pages.dev`**, **without Cloudflare Access** (changed 2026-12-27: Zero Trust asks for billing details). The address is public, but it serves only the app’s code, and vault data stays on your devices. The `.dev` domain is already HSTS-preloaded, so HTTPS is always forced. Also keep a **local-only build** for running with no hosting at all. |
 | D2 | One master password, or one per profile? | **One master password, and no per-profile PINs.** You are the only user, so profiles are purely for organisation. |
 | D3 | Key derivation | **Argon2id** (WASM, `hash-wasm`) with 64 MiB memory and 3 iterations. This runs well on recent iPhones. If WASM is not available, fall back to PBKDF2-SHA256 with 600k iterations. |
 | D4 | Frontend framework | **React + Vite + TypeScript**, styled with plain CSS Modules. No UI component library and no CSS-in-JS, to keep dependencies few and easy to audit. |
@@ -107,7 +107,7 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 - **Sync and backup reminders:** iOS can still lose web app data, for example if the app is removed from the Home Screen or the phone is restored. Regular syncing keeps a full copy on the laptop. Show a reminder banner if the last sync or export is more than 14 days old.
 - **Sync needs the app in the foreground:** iOS suspends web apps in the background, which drops the connection. The Sync screen keeps the phone awake (Screen Wake Lock API) while syncing, and asks you to stay on the screen.
 - **Camera for pairing:** scanning the pairing QR code uses `getUserMedia` inside the Home Screen app, which iOS supports. iOS asks for camera permission the first time.
-- **Cloudflare Access inside the installed app:** the manifest must be fetched with credentials (`<link rel="manifest" crossorigin="use-credentials">`), or Access blocks it and the install fails. Once installed, the service worker serves the app offline, so Access only matters when installing or updating.
+- **If Cloudflare Access is added later:** the manifest is already fetched with credentials (`<link rel="manifest" crossorigin="use-credentials">`), so the install still works.
 - **Face ID unlock (v2):** WebAuthn passkeys with the PRF extension are supported on iOS 18+. They could derive a key to unlock with Face ID. This is deferred to v2, and the master password always remains the fallback.
 
 ---
@@ -145,7 +145,7 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 - Import: ask for the file's own master password, verify it, then merge or replace. Replace adopts the file's master password.
 
 ### Phase 5: Wi-Fi sync (3–4 days)
-- **Relay:** a Cloudflare Durable Object (in `relay/`) holds a "room" for two WebSocket connections and forwards messages between them. It is reached through a Pages Function at `/api/relay/:room`, so it sits on the same origin, behind Cloudflare Access. It stores nothing. Limits: 2 peers per room, 16 KB per message, closed after 2 minutes.
+- **Relay:** a Cloudflare Durable Object (in `relay/`) holds a "room" for two WebSocket connections and forwards messages between them. It is reached through a Pages Function at `/api/relay/:room`, so it sits on the same origin. It stores nothing. Limits: 2 peers per room, 16 KB per message, closed after 2 minutes.
 - **Pairing:** QR display and camera scanning, a typed-code fallback, and the pairing key stored inside the encrypted vault.
 - **Connection:** WebRTC data channel with `iceServers: []`, so it connects over the LAN only. Signalling messages are encrypted with the pairing key.
 - **Sync session:** exchange vaults, merge on both sides, confirm both ends have the same result, and show a summary.
@@ -156,14 +156,14 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 - Service worker that precaches all assets, so the app works offline.
 - `_headers` file with a strict CSP and other security headers (see SECURITY.md, section 5).
 - Cloudflare Pages project on `<project>.pages.dev`.
-- Cloudflare Access (Zero Trust, free plan) self-hosted application. It covers **both** `<project>.pages.dev` **and** `*.<project>.pages.dev`, because every deploy also gets a public preview URL. The policy allows only your email.
+- Cloudflare Access is optional and not set up (decision D1).
 - Install the app on the iPhone's Home Screen, then create the vault inside the installed app.
 
 ### Phase 7: Review and testing (1–2 days)
 - Run through the security checklist in SECURITY.md.
 - Manual tests in the installed iPhone Home Screen app and in a laptop browser (Edge or Chrome on Windows).
 - Sync drill: pair the iPhone and laptop. Edit different entries on each, delete one on each, then sync. Both should end up identical, with the deletes carried over.
-- Failure drills: a guest Wi-Fi network, the phone locked mid-sync, the relay unreachable, and the Access session expired. Each should fail cleanly with a clear message, and leave no partial changes.
+- Failure drills: a guest Wi-Fi network, the phone locked mid-sync, and the relay unreachable. Each should fail cleanly with a clear message, and leave no partial changes.
 - Set-up drill: wipe the laptop app, then use "Set up from my phone".
 - Restore drill: export, wipe the browser data, then import and confirm everything is there.
 
