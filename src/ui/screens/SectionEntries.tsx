@@ -74,12 +74,7 @@ export function SectionEntries({ sectionId }: { sectionId: ID }) {
             action={<Button onClick={back}>Back</Button>}
           />
           <div className={styles.searchRow}>
-            <TextField
-              label="Search"
-              placeholder="Title or username"
-              value={query}
-              onChange={setQuery}
-            />
+            <TextField label="Search" value={query} onChange={setQuery} />
             <Button
               onClick={() => {
                 setDialog({ kind: 'edit', sectionId });

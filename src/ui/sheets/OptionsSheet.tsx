@@ -1,4 +1,4 @@
-// Pick one of a few, such as a template or the auto-lock time. The chosen row is ticked.
+// Pick one of a few, such as the auto-lock time. The chosen row is ticked.
 import { BottomSheet } from '../components/BottomSheet.tsx';
 import { Button } from '../components/Button.tsx';
 import { Card } from '../components/Card.tsx';

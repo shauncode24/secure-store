@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { newCustomField } from '../../model/templates.ts';
+import { newCustomField } from '../../model/fields.ts';
 import type { Entry, EntryField } from '../../model/types.ts';
-import { ALL_SETS, CHARACTER_SETS, type CharacterSet } from '../../passwords/generate.ts';
 import { BottomSheet } from '../components/BottomSheet.tsx';
 import { Button } from '../components/Button.tsx';
 import { TextField } from '../components/FieldCard.tsx';
@@ -28,43 +27,6 @@ export function DeleteEntrySheet({
       onClose={onClose}
       onDeleted={onDeleted}
     />
-  );
-}
-
-export function CharactersSheet({
-  selected,
-  onChange,
-  onClose,
-}: {
-  selected: CharacterSet[];
-  onChange: (sets: CharacterSet[]) => void;
-  onClose: () => void;
-}) {
-  return (
-    <BottomSheet title="Characters" subtitle="At least one stays on." onClose={onClose}>
-      <div className={styles.chips}>
-        {ALL_SETS.map((set) => {
-          const on = selected.includes(set);
-          return (
-            <Button
-              key={set}
-              variant={on ? 'primary' : 'secondary'}
-              aria-pressed={on}
-              disabled={on && selected.length === 1}
-              onClick={() => {
-                // Kept in the usual order, whatever order they were tapped in.
-                onChange(ALL_SETS.filter((s) => (s === set ? !on : selected.includes(s))));
-              }}
-            >
-              {CHARACTER_SETS[set].label}
-            </Button>
-          );
-        })}
-      </div>
-      <Button block onClick={onClose}>
-        Done
-      </Button>
-    </BottomSheet>
   );
 }
 

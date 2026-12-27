@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { TEMPLATE_IDS, TEMPLATES, type TemplateId } from '../../model/templates.ts';
 import type { ID, Section } from '../../model/types.ts';
 import { BottomSheet } from '../components/BottomSheet.tsx';
 import { Button } from '../components/Button.tsx';
@@ -8,7 +7,6 @@ import { ErrorText } from '../components/Screen.tsx';
 import { useVault, useWrite } from '../context.ts';
 import { count } from '../format.ts';
 import { ConfirmDelete } from './ConfirmDelete.tsx';
-import { OptionsSheet } from './OptionsSheet.tsx';
 
 export type SectionDialog = { kind: 'new'; profileId: ID } | { kind: 'edit'; sectionId: ID };
 
@@ -31,56 +29,19 @@ function NewSection({ profileId, onClose }: { profileId: ID; onClose: () => void
   const { repo } = useVault();
   const { busy, error, write } = useWrite();
   const [name, setName] = useState('');
-  const [template, setTemplate] = useState<TemplateId>('login');
-  const [choosing, setChoosing] = useState(false);
   const ready = name.trim() !== '' && !busy;
-
-  if (choosing) {
-    return (
-      <OptionsSheet
-        title="Template"
-        subtitle="The starting fields for new entries."
-        options={TEMPLATE_IDS.map((id) => ({
-          value: id,
-          label: TEMPLATES[id].name,
-          detail: ['Title', ...TEMPLATES[id].fields.map((f) => f.label)].join(', '),
-        }))}
-        selected={template}
-        onSelect={setTemplate}
-        onClose={() => {
-          setChoosing(false);
-        }}
-      />
-    );
-  }
 
   return (
     <BottomSheet
       title="New section"
-      subtitle="A template sets the starting fields."
+      subtitle="Such as Emails or Banking."
       onClose={onClose}
       onSubmit={() => {
         if (!ready) return;
-        const { fields } = TEMPLATES[template];
-        void write(() => repo.putSection({ profileId, name, template: fields }), onClose);
+        void write(() => repo.putSection({ profileId, name, template: [] }), onClose);
       }}
     >
       <TextField label="Name" value={name} onChange={setName} autoCapitalize="sentences" />
-      <FieldCard
-        label="Template"
-        actions={
-          <Button
-            variant="muted"
-            onClick={() => {
-              setChoosing(true);
-            }}
-          >
-            Change
-          </Button>
-        }
-      >
-        {TEMPLATES[template].name}
-      </FieldCard>
       {error && <ErrorText>{error}</ErrorText>}
       <Button type="submit" variant="primary" block disabled={!ready}>
         Create section

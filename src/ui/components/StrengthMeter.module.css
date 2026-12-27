@@ -37,7 +37,3 @@
 .bars[data-level='weak'] .bar[data-filled='true'] {
   background: var(--color-strength-weak);
 }
-
-.note {
-  padding: 16px 18px;
-}

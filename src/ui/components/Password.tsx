@@ -1,4 +1,4 @@
-// How passwords are shown: masked dots, revealed text, and the generator's preview.
+// How passwords are shown: masked dots, revealed text, and coloured characters.
 import { useState } from 'react';
 import { Button } from './Button.tsx';
 import { Card } from './Card.tsx';

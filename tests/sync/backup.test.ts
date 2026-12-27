@@ -37,7 +37,7 @@ beforeEach(async () => {
 });
 
 async function seed(target = repo) {
-  const profile = await target.putProfile({ name: 'Mum', colorToken: 'profile-2' });
+  const profile = await target.putProfile({ name: 'Mum profile', colorToken: 'profile-2' });
   const section = await target.putSection({ profileId: profile.id, name: 'Emails', template: [] });
   const entry = await target.putEntry({ sectionId: section.id, title: 'Gmail', fields: [] });
   return { profile, section, entry };
@@ -48,7 +48,8 @@ describe('backup file', () => {
     await seed();
     await repo.addPairedDevice(PEER);
     const text = await repo.exportBackup();
-    for (const secret of ['Mum', 'Gmail', PEER.pairingKey]) expect(text).not.toContain(secret);
+    for (const secret of ['Mum profile', 'Gmail', PEER.pairingKey])
+      expect(text).not.toContain(secret);
     const opened = await openBackup(text, PASSWORD);
     expect(opened.data).toEqual(repo.snapshot());
     expect('pairedDevices' in opened.data).toBe(false);

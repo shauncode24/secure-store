@@ -66,7 +66,7 @@ interface Section {
   profileId: ID;
   name: string;            // "Emails"
   icon?: string;
-  template: FieldDef[];    // default fields for new entries
+  template: FieldDef[];    // unused since templates were removed; kept so older copies still sync
   order: number;
   createdAt: number;
   updatedAt: number;
@@ -112,13 +112,8 @@ interface PairedDevice {    // stored inside the encrypted vault
 - Every device has a random `deviceId`, created once. It is stored beside the vault header, not in it, because the header is copied to other devices and into backup files.
 - When something is deleted, its record is replaced by a **deletion marker** (no content) in a separate `deletions` list, so the delete carries over in the next sync. Markers are tiny and kept indefinitely. If they were purged, a device that hadn't synced for a long time could bring deleted items back.
 
-### Built-in section templates (picked in the "New section" sheet)
-- **Login** (default; used by Emails, Banking, Social in the mockups): Username, Password, Website, Notes. See `designs/Login entry.png`.
-- **Wi-Fi**: Network name (SSID), Password, Security type. See `designs/Wi-Fi entry.png`.
-- **Card**: Name on card, Number (hidden), Expiry, CVV (hidden). There is no mockup yet.
-- **Blank**: Title + Notes only. The user adds the fields.
-
-Every entry has a Title, and the list card shows the template's first field (username or SSID) under it.
+### Entry fields
+Every entry has a Title, then **Username**, **Password**, **Website** (optional) and **Notes**, and any fields the user adds. There are no templates (changed 2026-12-27). Entries made from the old Wi-Fi, Card or Blank templates keep their fields, and gain the standard ones when edited. The list card shows the first field under the title.
 
 ## 4. Storage layout (what is actually on disk)
 

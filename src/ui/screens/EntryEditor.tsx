@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { isCustomField } from '../../model/templates.ts';
+import { editorFields, isCustomField } from '../../model/fields.ts';
 import type { EntryField, ID } from '../../model/types.ts';
 import { Button } from '../components/Button.tsx';
 import { NoteField, SecretField, TextField } from '../components/FieldCard.tsx';
 import { ErrorText, Screen, ScreenHeader } from '../components/Screen.tsx';
 import { useVault, useWrite } from '../context.ts';
 import { AddFieldSheet } from '../sheets/EntrySheets.tsx';
-import { PasswordEditor } from './PasswordEditor.tsx';
 import styles from './Editor.module.css';
 
 export function EntryEditor({ sectionId, entryId }: { sectionId: ID; entryId?: ID | undefined }) {
@@ -16,15 +15,11 @@ export function EntryEditor({ sectionId, entryId }: { sectionId: ID; entryId?: I
   const [entry] = useState(() => (entryId ? repo.getEntry(entryId) : undefined));
   const section = repo.getSection(sectionId);
   const [title, setTitle] = useState(entry?.title ?? '');
-  const [fields, setFields] = useState<EntryField[]>(
-    () => entry?.fields ?? (section?.template ?? []).map((def) => ({ ...def, value: '' })),
-  );
-  const [mismatch, setMismatch] = useState(false);
+  const [fields, setFields] = useState<EntryField[]>(() => editorFields(entry?.fields));
   const [adding, setAdding] = useState(false);
 
   if (!section) return null;
-  const main = fields.find((f) => f.type === 'password');
-  const ready = title.trim() !== '' && !mismatch && !busy;
+  const ready = title.trim() !== '' && !busy;
 
   const setValue = (key: string, value: string) => {
     setFields((all) => all.map((f) => (f.key === key ? { ...f, value } : f)));
@@ -48,26 +43,12 @@ export function EntryEditor({ sectionId, entryId }: { sectionId: ID; entryId?: I
 
   function input(field: EntryField) {
     const props = {
-      label: field.label,
+      label: field.key === 'website' ? `${field.label} (optional)` : field.label,
       value: field.value,
       onChange: (value: string) => {
         setValue(field.key, value);
       },
     };
-    if (field.key === main?.key) {
-      return (
-        <PasswordEditor
-          label={field.label}
-          initial={field.value}
-          // A login being added usually needs a new password; other secrets already exist.
-          startRandom={!entry && fields.some((f) => f.key === 'username')}
-          onChange={(value, matches) => {
-            setValue(field.key, value);
-            setMismatch(!matches);
-          }}
-        />
-      );
-    }
     if (field.hidden) return <SecretField {...props} />;
     if (field.type === 'note') return <NoteField {...props} />;
     return <TextField {...props} inputMode={field.type === 'url' ? 'url' : 'text'} />;

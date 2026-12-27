@@ -44,7 +44,7 @@ Vault (one per device, unlocked by a master password)
 
 - **Vault**: the whole encrypted database on a device.
 - **Profile**: one family member. It has a name and a colour or avatar. All profiles are unlocked by the same master password, because you are the only user (decision D2).
-- **Section**: a user-defined group inside a profile. Sections can be created, renamed, reordered and deleted. A section can have a **template** (a default set of fields). For example, the "Wi-Fi" template has SSID, password and security type.
+- **Section**: a user-defined group inside a profile. Sections can be created, renamed, reordered and deleted.
 - **Entry**: one stored credential or secret.
 
 ---
@@ -57,10 +57,10 @@ Vault (one per device, unlocked by a master password)
 | F1 | First-run setup | Create master password, with a strength meter. Show a recovery warning: there is no "forgot password". |
 | F2 | Unlock / lock | Master password unlock. Auto-lock after inactivity (default 5 min), when the tab is hidden, and with a manual lock button. |
 | F3 | Profiles | Create, rename, delete and pick a colour from the profile palette in `colors.css`. Switch between profiles from the top bar. |
-| F4 | Sections | Add (name + template), rename, reorder (Up / Down) and delete. Deleting asks for confirmation and states how many entries go with it. |
+| F4 | Sections | Add (name only), rename, reorder (Up / Down) and delete. Deleting asks for confirmation and states how many entries go with it. |
 | F5 | Entries | Create, edit, delete. Passwords are masked by default, with reveal and copy buttons. |
 | F6 | Copy to clipboard | The clipboard is cleared automatically after 30 s on Windows. On iOS, a "Clear clipboard" button is shown instead (see section 4a). |
-| F7 | Password entry | **Manual** (type twice + strength box) or **Random** (length − / +, character sets, Shuffle). Uses `crypto.getRandomValues`. Passphrase mode is moved to v2. |
+| F7 | Password entry | Typed once, masked, with Show / Hide. There is no generator (removed 2026-12-27). |
 | F8 | Search | Searches within the current profile, over decrypted data held in memory only. |
 | F9 | Encrypted backup file | A safety net next to sync: export an encrypted `.sstore` file, and import it with merge or replace. It protects against accidental deletes, which sync would copy to the other device. |
 | F10 | PWA install | Offline support with a service worker. On iPhone, the app prompts you to add it to the Home Screen and only allows creating a vault once installed. |
@@ -70,7 +70,7 @@ Vault (one per device, unlocked by a master password)
 | F14 | Set up from another device | On a new device, the first screen offers **Create a new vault**, **Set up from my phone** (pair, then receive the whole vault; the same master password unlocks it) or **Restore from a backup file**. |
 
 ### v2 (nice to have)
-- Passphrase mode in the generator (e.g. 5 random words).
+- A password generator (removed from v1 on 2026-12-27).
 - Face ID / Windows Hello quick-unlock through WebAuthn passkeys with the PRF extension (iOS 18+).
 - Password health: weak and reused passwords, and entries not changed in N months.
 - Optional breach check through Have I Been Pwned's k-anonymity API. **Off by default**, because it is the only network call the app would make.
@@ -135,7 +135,7 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 ### Phase 3: UI, MVP features (3–5 days)
 - **Use the mockups in `designs/` as the template** (mapping in [DESIGN.md](DESIGN.md)). Match the screens they show, and build anything extra in the same style.
 - Setup, unlock, profile switcher, section list, entry list and entry editor.
-- Password generator, copy with clipboard clearing, search.
+- Copy with clipboard clearing, search.
 - Auto-lock timer. When the vault locks, wipe in-memory keys and decrypted state.
 - Mobile-first responsive layout.
 

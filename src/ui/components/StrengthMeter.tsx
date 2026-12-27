@@ -28,12 +28,3 @@ export function StrengthMeter({ password }: { password: string }) {
     </Card>
   );
 }
-
-/** The cream box under a typed entry password. */
-export function StrengthNote({ password }: { password: string }) {
-  return (
-    <Card tone="warning" className={styles.note}>
-      <Message level={measureStrength(password).level} />
-    </Card>
-  );
-}

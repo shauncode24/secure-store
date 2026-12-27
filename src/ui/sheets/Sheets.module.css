@@ -29,12 +29,6 @@
   font-size: 13px;
 }
 
-.chips {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-
 .check {
   display: flex;
   align-items: center;

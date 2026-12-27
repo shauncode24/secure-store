@@ -20,7 +20,7 @@
 | New profile (sheet) | [New profile.png](../designs/New%20profile.png) | "New profile" / "Name it and pick a colour.", Name field, colour swatches (selected = white tick), green "Create profile", white Cancel |
 | Edit profile (sheet) | [Edit profile.png](../designs/Edit%20profile.png) | "Edit profile" / "Rename or recolour.", Name, swatches, pink "Delete profile", green "Save profile", Cancel |
 | Delete profile (sheet) | [Delete profile.png](../designs/Delete%20profile.png) | "Delete Mum's profile?" / "This removes 2 sections and 6 entries." (live counts), solid red "Delete profile", Cancel |
-| New section (sheet) | [New section.png](../designs/New%20section.png) | "New section" / "A template sets the starting fields.", Name, Template row (e.g. "Login") with Change, green "Create section", Cancel |
+| New section (sheet) | [New section.png](../designs/New%20section.png) | "New section" / "Such as Emails or Banking.", Name, green "Create section", Cancel. The Template row in the mockup is not used. |
 | Edit section (sheet) | [Edit section.png](../designs/Edit%20section.png) | "Edit section" / "Rename, reorder or remove.", Name, Position "1 of 4" with Up / Down, pink "Delete section", green "Save section", Cancel |
 | Delete section (sheet) | [Delete section.png](../designs/Delete%20section.png) | "Delete Emails?" / "Its 4 entries will be deleted too.", solid red "Delete section and entries", Cancel |
 
@@ -31,8 +31,7 @@
 | Login entry detail | [Login entry.png](../designs/Login%20entry.png) | Breadcrumb "Profile, Section", title, Back. Username card with Copy. Password card: masked cells + Show / green Copy. Website and Notes cards. Dark toast "Copied. Clear it once pasted." with "Clear clipboard". "Edit entry" button. |
 | Wi-Fi entry detail | [Wi-Fi entry.png](../designs/Wi-Fi%20entry.png) | SSID with Copy. Password row with Show + Copy. Security type. Near-black "Edit entry" + pink "Delete entry" at the bottom. |
 | Delete entry (sheet) | [Delete entry.png](../designs/Delete%20entry.png) | "Delete Home router?" / "There is no undo yet.", solid red "Delete entry", Cancel |
-| New entry: random password | [Editor random.png](../designs/Editor%20random.png) | Cancel. Title + Username. Manual / **Random** toggle (selected = green). Monospace preview (digits green, symbols red, letters dark). Length with − / +. Characters "A–Z, a–z, 0–9, symbols" with Change. Shuffle. Green "Save entry". |
-| New entry: manual password | [Editor manual.png](../designs/Editor%20manual.png) | **Manual** selected. "Type your password" field with Hide/Show, "Type it again", cream strength box ("Fair. Make it longer to strengthen it."), green "Save entry" |
+| New entry | [Editor manual.png](../designs/Editor%20manual.png) | Cancel. Title, Username, Password with Show/Hide, Website (optional), Notes, "Add field", green "Save entry". The mockup's Manual / Random toggle, second password box and strength box are not used, and neither is [Editor random.png](../designs/Editor%20random.png). |
 
 ### Search and backup
 | Screen | Design | Key elements |
@@ -55,7 +54,7 @@ Build these once and reuse them everywhere:
   - `secondary-muted`: pale grey fill, thin border (inner Show / Copy / Choose / Change on cards).
   - `danger-soft`: pink fill, red text. Starts a destructive action (Delete profile / section / entry).
   - `danger`: solid red fill, white text. Confirms a destructive action inside a sheet.
-- **Segmented toggle:** two equal buttons; the selected one is green (Manual / Random).
+- **Segmented toggle:** equal buttons; the selected one is green (Appearance).
 - **BottomSheet:** dark scrim over the screen, a pale sheet with large top corners, title + one-line subtitle, content, then the action button(s) stacked and Cancel last. Used for every create, edit, confirm and import dialog.
 - **ProfileTile:** a rounded square in the profile colour with a white initial. The selected tile has a dark ring. The "+" tile is white.
 - **ColourSwatch:** a rounded square; the selected swatch shows a white tick.
@@ -110,11 +109,8 @@ The mockups offer only these 4 profile colours. Add more to the palette only if 
 ## 5. Gaps and inconsistencies
 
 **Not covered by the mockups.** These are built in the existing visual language, with no need to ask:
-- **Template picker** (the "Change" button in New section).
-- **Characters picker** (the "Change" button in the random generator): A–Z / a–z / 0–9 / symbols toggles.
 - **Auto-lock picker** (the "Change" button in Backup).
 - **Edit entry** screen: assumed to be the New entry editor, pre-filled, with title "Edit entry".
-- **New entry for non-login templates** (Wi-Fi editor: SSID, password, security type).
 - **Empty section** (no entries yet) and **no search results**.
 - **Laptop layout** (centred mobile column for now).
 
@@ -122,7 +118,6 @@ The mockups offer only these 4 profile colours. Add more to the palette only if 
 - **Login entry** has no Delete button, but **Wi-Fi entry** has one. → Every entry detail screen gets near-black "Edit entry" + pink "Delete entry". On Login entry, the Copied toast sits above them.
 - **Edit profile** for Mum shows the green swatch ticked. → Tick the profile's current colour.
 - **Masked passwords** show 10 dots in lists and 8 cells on the detail screen. → Always show a fixed count, whatever the real length, so the screen never reveals how long a password is.
-- **Passphrase generator:** the earlier mockup had it, but the new editor has only Manual / Random. → Passphrase is dropped from v1 and moved to v2.
 - **Backup-overdue banner:** the earlier profile screen had one, but the new one doesn't. → It comes back as a sync/backup reminder, and only appears when the last sync or export is more than 14 days old (see section 6).
 
 ## 6. Added screens and changes (beyond the mockups)
@@ -160,16 +155,13 @@ Built in the same visual language, from the shared components in section 2.
 
 ### Others
 - **Dark mode:** follows the device’s light/dark setting unless one is chosen under Appearance. It uses the same tokens, with dark values in the `:root[data-theme='dark']` block of `colors.css`. Dark grey-green page, slightly lighter cards. Near-black buttons and the toast invert to near-white with dark text, and solid red buttons use a lighter red with dark text. No mockups exist for it, so the values were checked for WCAG AA contrast.
-- **Appearance:** a card on Sync and backup, above App version, with three buttons: **Auto** (the default) / **Light** / **Dark**, styled like Manual / Random. The choice applies to every screen, including the lock screen, and belongs to this device.
-- **Template picker (sheet):** a list of Login / Wi-Fi / Card / Blank, each with its fields in muted text. The selected row is ticked.
-- **Characters picker (sheet):** four toggles (A–Z, a–z, 0–9, symbols) in the style of the earlier generator mockup's chips. At least one must stay on.
+- **Appearance:** a card on Sync and backup, above App version, with three buttons: **Auto** (the default) / **Light** / **Dark**, as a segmented toggle. The choice applies to every screen, including the lock screen, and belongs to this device.
 - **Auto-lock picker (sheet):** 1 / 5 / 15 minutes of inactivity. The app always locks as soon as it is hidden, so there is no "Immediately" choice.
 - **Edit entry:** the New entry editor, pre-filled, titled "Edit entry".
 - **Empty section:** a card saying "No entries yet" / "Add your first one below."
 - **No search results:** a card saying "Nothing matches "<query>"."
 - **No profiles yet** (after first run): a card saying "No profiles yet" / "Add one for each person, starting with you." The green bottom button reads "New profile".
 - **Add field:** a white button under the entry editor's fields. Its sheet has a Name field and a "Hide its value" checkbox. Added fields get a danger-soft **Remove** button in the editor.
-- **Website and Notes in the editor:** shown below the password controls, since the editor mockups stop at the password.
 - **Toast:** also used on the laptop, where it says "Clears in 30 seconds." If the browser refuses the clear because the app is not focused, it says "Not cleared yet." and clears when you return.
 - **Can't open storage:** a title and red text, for when the browser blocks IndexedDB.
 
@@ -184,6 +176,9 @@ These add to, or replace, the descriptions above.
 - **App version card:** the build ID with **Check for update**. A newer build appears in a second card with a green **Install** button. It is hidden in development.
 - **Reminder banner:** cream card with one line ("Last sync: 16 days ago", "Not synced yet", "Last export: …" or "No backup exported yet") and a **Sync** button. It is hidden while the vault has no entries.
 - **QR code:** always dark on white, in both themes, so that cameras can read it.
+
+- **Section search row:** the search field has no placeholder, only its "Search" label (changed from the mockups), and "Edit section" is the same height as the field.
+
 
 ### Screen sizes
 The mockups are phone portrait, which stays as drawn. `Screen`, `BottomSheet` and their CSS do the rest.

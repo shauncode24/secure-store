@@ -40,7 +40,7 @@ afterEach(() => {
 const reopen = () => VaultRepository.unlock(db, PASSWORD);
 
 async function seed() {
-  const profile = await repo.putProfile({ name: 'Mum', colorToken: 'profile-2' });
+  const profile = await repo.putProfile({ name: 'Mum profile', colorToken: 'profile-2' });
   const section = await repo.putSection({ profileId: profile.id, name: 'Emails', template });
   const entry = await repo.putEntry({ sectionId: section.id, title: 'Gmail', fields });
   return { profile, section, entry };
@@ -227,7 +227,7 @@ describe('on disk', () => {
   it('nothing about the contents is readable', async () => {
     await seed();
     const everything = JSON.stringify([await db.getAll('meta'), await db.getAll('vault')]);
-    for (const text of ['Mum', 'Emails', 'Gmail', 'secret-', 'Email address', 'profiles']) {
+    for (const text of ['Mum profile', 'Emails', 'Gmail', 'secret-', 'Email address', 'profiles']) {
       expect(everything).not.toContain(text);
     }
     expect(await db.count('vault')).toBe(1);
@@ -252,7 +252,7 @@ describe('on disk', () => {
     expect(await readVault(db)).toEqual(before);
 
     await repo.putProfile({ name: 'Kids', colorToken: 'profile-4' });
-    expect((await reopen()).listProfiles().map((p) => p.name)).toEqual(['Mum', 'Kids']);
+    expect((await reopen()).listProfiles().map((p) => p.name)).toEqual(['Mum profile', 'Kids']);
   });
 
   it('keeps every write when many are made at once', async () => {
@@ -286,9 +286,9 @@ describe('lock', () => {
   });
 
   it('still finishes saves that had already started', async () => {
-    const saving = repo.putProfile({ name: 'Mum', colorToken: 'profile-2' });
+    const saving = repo.putProfile({ name: 'Mum profile', colorToken: 'profile-2' });
     repo.lock();
     await saving;
-    expect((await reopen()).listProfiles().map((p) => p.name)).toEqual(['Mum']);
+    expect((await reopen()).listProfiles().map((p) => p.name)).toEqual(['Mum profile']);
   });
 });

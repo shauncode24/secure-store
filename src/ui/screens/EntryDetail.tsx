@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { isCustomField } from '../../model/templates.ts';
+import { isCustomField } from '../../model/fields.ts';
 import type { EntryField, ID } from '../../model/types.ts';
 import { clipboard } from '../clipboard.ts';
 import { Button } from '../components/Button.tsx';
