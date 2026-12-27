@@ -112,7 +112,7 @@ The mockups offer only these 4 profile colours. Add more to the palette only if 
 - **Auto-lock picker** (the "Change" button in Backup).
 - **Edit entry** screen: assumed to be the New entry editor, pre-filled, with title "Edit entry".
 - **Empty section** (no entries yet) and **no search results**.
-- **Laptop layout** (centred mobile column for now).
+- **Laptop layout:** now drawn in `designs/Desktop` (section 6, Screen sizes).
 
 **Inconsistencies to resolve.** The proposed fix is applied unless you say otherwise:
 - **Login entry** has no Delete button, but **Wi-Fi entry** has one. → Every entry detail screen gets near-black "Edit entry" + pink "Delete entry". On Login entry, the Copied toast sits above them.
@@ -177,11 +177,18 @@ These add to, or replace, the descriptions above.
 - **Reminder banner:** cream card with one line ("Last sync: 16 days ago", "Not synced yet", "Last export: …" or "No backup exported yet") and a **Sync** button. It is hidden while the vault has no entries.
 - **QR code:** always dark on white, in both themes, so that cameras can read it.
 
-- **Section search row:** the search field has no placeholder, only its "Search" label (changed from the mockups), and "Edit section" is the same height as the field.
+- **Search fields:** one line, with “Search” as the placeholder and no label above, on every screen size (changed from the mockups). On the phone section screen, “Edit section” is the same height as the field.
+- **Bottom actions on phones:** on the vault screens they sit on a white bar across the full width, with rounded top corners, a border and a soft shadow (changed from the mockups). Search and Sync in it are pale grey.
 
 
 ### Screen sizes
-The mockups are phone portrait, which stays as drawn. `Screen`, `BottomSheet` and their CSS do the rest.
-- **Vault screens, from 800 px wide or on a short landscape screen:** the header and its controls (profile tiles, search) form a left column with the actions under them, and the content sits to the right. The actions stay in view while a long list scrolls. A section's entry cards flow into as many columns as fit.
-- **Lock, setup and pairing screens:** centred in the window on tablets and desktops, with the actions right under the content. On a short landscape screen the actions sit beside the content.
-- **Sheets:** centred dialogs with all corners rounded on tablets and desktops.
+The phone mockups (`designs/Mobile`) are drawn as they are on phones. The desktop mockups (`designs/Desktop`) apply from 900 px wide (and more than 600 px tall), with the same shared components. `useDesktop`, `Shell.module.css` and `Screen` do this.
+- **Sidebar:** “Profiles” (each with its colour and initial, the current one highlighted), New profile, then Sync and Lock vault. Sections are not listed there (changed from the mockups: two lists were confusing). It replaces the profile tiles, Lock and the bottom bar.
+- **Content always fills its pane**, including Sync and backup, pairing and setup, which the mockups draw as a narrow column.
+- **Home:** one full-width card per section (name, entry count, Open, Edit), one under another. Search, Edit profile and New section sit in the header; typing opens Search.
+- **Section:** entries are rows in one card (title, username, dots, Show, Copy, Open), with Search, Edit section, Add entry and Back in the header.
+- **Entry and editor:** a panel on the right, from 1100 px wide beside the section’s list (title, dots, Show, Copy; the title opens that entry). Narrower, the panel takes the whole pane.
+- **Lock and setup screens:** a green panel on the left with the dial and “Secure Store”; the task fills the rest.
+- **Sheets:** centred dialogs.
+
+Between phone and desktop sizes (tablets, short landscape screens), lock and setup screens are centred, and vault screens from 800 px wide put the header and actions in a left column.

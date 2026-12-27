@@ -144,3 +144,111 @@
     align-items: start;
   }
 }
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Desktop (designs/Desktop): content fills its pane, and actions sit at the bottom of it. */
+@media (width >= 900px) and (height >= 601px) {
+  .center,
+  .split,
+  .grid {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 16px;
+    max-width: none;
+    min-height: 100dvh;
+    padding: 24px 32px 0;
+  }
+
+  .center .footer,
+  .split > .footer,
+  .grid > .footer {
+    position: sticky;
+    top: auto;
+    bottom: 0;
+    align-self: stretch;
+    margin-top: auto;
+    padding: 8px 0 24px;
+  }
+
+  .split > .content,
+  .grid > .content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: 0;
+  }
+
+  .header {
+    flex-wrap: wrap;
+    min-height: 70px;
+  }
+
+  /* The green panel takes the left side; the task fills the rest. */
+  .branded {
+    display: grid;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 19fr);
+    grid-template-rows: 1fr auto;
+    gap: 0;
+    padding: 0;
+  }
+
+  .brand {
+    grid-area: 1 / 1 / 3;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .brandInner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    height: 100dvh;
+    padding: 24px;
+    text-align: center;
+  }
+
+  .brandName {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .branded > .content {
+    grid-area: 1 / 2;
+    padding: 12px 48px 16px;
+  }
+
+  .branded > .footer {
+    grid-area: 2 / 2;
+    padding: 8px 48px 24px;
+  }
+}
+
+/* Phones: the vault's actions sit on a raised bar, edge to edge, so they stand out from the page. */
+@media (width < 600px) and (orientation: portrait) {
+  .split > .footer,
+  .grid > .footer {
+    margin-inline: -18px;
+    padding: 14px 18px 18px;
+    border-top: 1px solid var(--color-border);
+    border-radius: 22px 22px 0 0;
+    background: var(--color-surface);
+    box-shadow: 0 -6px 20px var(--color-shadow);
+  }
+
+  /* A screen with nothing to do there, and nothing copied, has no bar. */
+  .split > .footer:empty,
+  .grid > .footer:empty {
+    display: none;
+  }
+}

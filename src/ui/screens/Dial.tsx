@@ -3,9 +3,14 @@ import styles from './Onboarding.module.css';
 
 const TICKS = Array.from({ length: 44 }, (_, i) => (i * 360) / 44);
 
-export function Dial() {
+/** `large` is the one on the green panel of the desktop lock and setup screens. */
+export function Dial({ large = false }: { large?: boolean }) {
   return (
-    <svg className={styles.dial} viewBox="-80 -80 160 160" aria-hidden="true">
+    <svg
+      className={large ? styles.largeDial : styles.dial}
+      viewBox="-80 -80 160 160"
+      aria-hidden="true"
+    >
       {TICKS.map((angle) => (
         <line
           key={angle}

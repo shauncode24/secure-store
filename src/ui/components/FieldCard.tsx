@@ -60,6 +60,26 @@ export function TextField({ label, value, onChange, actions, ...rest }: InputPro
   );
 }
 
+/** One line, with “Search” as its placeholder. */
+export function SearchField({ value, onChange, ...rest }: Omit<InputProps, 'label' | 'actions'>) {
+  return (
+    <Card className={`${styles.field ?? ''} ${styles.search ?? ''}`}>
+      <input
+        {...PRIVATE_INPUT}
+        {...rest}
+        type="search"
+        aria-label="Search"
+        placeholder="Search"
+        className={styles.input}
+        value={value}
+        onChange={(event) => {
+          onChange(event.target.value);
+        }}
+      />
+    </Card>
+  );
+}
+
 export function NoteField({
   label,
   value,

@@ -1,0 +1,49 @@
+/* Phones and tablets have no shell: the screen is the page. */
+.shell,
+.main,
+.detail {
+  display: contents;
+}
+
+.list {
+  display: none;
+}
+
+@media (width >= 900px) and (height >= 601px) {
+  .shell {
+    display: flex;
+    align-items: flex-start;
+    min-height: 100dvh;
+  }
+
+  .main {
+    display: flex;
+    flex: 1;
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .detail {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* Room for three panes: the section's entries stay beside the open one. */
+@media (width >= 1100px) and (height >= 601px) {
+  .list {
+    display: block;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .list + .detail {
+    position: sticky;
+    top: 0;
+    flex: 0 0 clamp(380px, 33%, 520px);
+    height: 100dvh;
+    overflow-y: auto;
+    border-left: 1px solid var(--color-border);
+  }
+}

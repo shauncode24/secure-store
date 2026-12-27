@@ -104,3 +104,144 @@
   padding: 10px 12px 10px 16px;
   font-weight: 700;
 }
+
+/* Only the desktop rows need a box around the entries. */
+.entries {
+  display: contents;
+}
+
+.entryMask {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (width >= 900px) and (height >= 601px) {
+  .headerSearch {
+    width: clamp(200px, 24vw, 420px);
+  }
+
+  .sectionRows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sectionCard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+  }
+
+  .sectionText {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sectionName {
+    overflow-wrap: anywhere;
+    font-size: 17px;
+  }
+
+  .sectionActions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .entries {
+    display: block;
+    padding: 0 18px;
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: var(--color-surface);
+  }
+
+  .entries > .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr) repeat(3, auto);
+    align-items: center;
+    gap: 10px;
+    min-height: 61px;
+    padding: 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .entries > .entry + .entry {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .entry .entryTop,
+  .entry .entryText,
+  .entry .entrySecret {
+    display: contents;
+  }
+
+  .entry .entryTitle,
+  .entry .subtitle,
+  .entry .entryMask,
+  .entry button {
+    grid-row: 1;
+  }
+
+  .entry .entryTitle {
+    grid-column: 1;
+    font-size: 16px;
+  }
+
+  .entry .subtitle {
+    grid-column: 2;
+    font-size: 15px;
+  }
+
+  .entry .entryMask {
+    grid-column: 3;
+    overflow-wrap: anywhere;
+  }
+
+  .entry .entryTop > button {
+    grid-column: 6;
+  }
+
+  .compact .subtitle,
+  .compact .entryTop > button {
+    display: none;
+  }
+
+  .entry .entrySecret > button:first-of-type {
+    grid-column: 4;
+  }
+
+  .entry .entrySecret > button:last-of-type {
+    grid-column: 5;
+  }
+
+  /* Beside an open entry: title, password and its two buttons. The title opens the entry. */
+  .entries > .compact {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) repeat(2, auto);
+  }
+
+  .compact .entryMask {
+    grid-column: 2;
+  }
+
+  .compact .entrySecret > button:first-of-type {
+    grid-column: 3;
+  }
+
+  .compact .entrySecret > button:last-of-type {
+    grid-column: 4;
+  }
+
+  .compact .titleOpen {
+    grid-row: auto;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-weight: 700;
+    text-align: left;
+  }
+}

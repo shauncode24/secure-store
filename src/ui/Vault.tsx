@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ID } from '../model/types.ts';
 import type { AutoLockMinutes } from '../storage/settings.ts';
 import type { VaultRepository } from '../storage/repository.ts';
+import { Sidebar } from './components/Sidebar.tsx';
 import { VaultContext, type Route, type VaultContextValue } from './context.ts';
 import { EntryDetail } from './screens/EntryDetail.tsx';
 import { EntryEditor } from './screens/EntryEditor.tsx';
@@ -11,6 +12,8 @@ import { PairDevice } from './screens/PairDevice.tsx';
 import { Search } from './screens/Search.tsx';
 import { SectionEntries } from './screens/SectionEntries.tsx';
 import { Settings } from './screens/Settings.tsx';
+import styles from './Shell.module.css';
+import { useDesktop } from './useDesktop.ts';
 
 interface Props {
   repo: VaultRepository;
@@ -28,6 +31,7 @@ export function Vault(props: Props) {
   const [version, setVersion] = useState(0);
   const [profileId, setProfileId] = useState<ID>();
   const [query, setQuery] = useState('');
+  const desktop = useDesktop();
 
   const route = stack.at(-1) ?? { screen: 'home' };
 
@@ -55,6 +59,9 @@ export function Vault(props: Props) {
       back: () => {
         setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
       },
+      jump: (...routes) => {
+        setStack([{ screen: 'home' }, ...routes]);
+      },
     }),
     [repo, version, lock, autoLock, setAutoLock, holdIdle, lastExportAt, markExported],
   );
@@ -65,13 +72,29 @@ export function Vault(props: Props) {
   function screen() {
     switch (route.screen) {
       case 'home':
-        return <Home profiles={profiles} profile={profile} onSelect={setProfileId} />;
+        return (
+          <Home
+            profiles={profiles}
+            profile={profile}
+            onSelect={setProfileId}
+            onSearch={(text) => {
+              value.open({ screen: 'search' });
+              setQuery(text);
+            }}
+          />
+        );
       case 'section':
         return <SectionEntries key={route.sectionId} sectionId={route.sectionId} />;
       case 'entry':
         return <EntryDetail key={route.entryId} entryId={route.entryId} />;
       case 'editor':
-        return <EntryEditor sectionId={route.sectionId} entryId={route.entryId} />;
+        return (
+          <EntryEditor
+            key={route.entryId ?? route.sectionId}
+            sectionId={route.sectionId}
+            entryId={route.entryId}
+          />
+        );
       case 'search':
         return profile && <Search profile={profile} query={query} onQuery={setQuery} />;
       case 'settings':
@@ -81,5 +104,38 @@ export function Vault(props: Props) {
     }
   }
 
-  return <VaultContext value={value}>{screen()}</VaultContext>;
+  const sectionId =
+    route.screen === 'section' || route.screen === 'editor'
+      ? route.sectionId
+      : route.screen === 'entry'
+        ? repo.getEntry(route.entryId)?.sectionId
+        : undefined;
+  // An open entry or editor sits beside its section's list, on a wide enough window.
+  const beside = desktop && (route.screen === 'entry' || route.screen === 'editor');
+
+  return (
+    <VaultContext value={value}>
+      <div className={styles.shell}>
+        {desktop && (
+          <Sidebar
+            profiles={profiles}
+            profile={profile}
+            route={route}
+            onProfile={(id) => {
+              setProfileId(id);
+              setStack([{ screen: 'home' }]);
+            }}
+          />
+        )}
+        <div className={styles.main}>
+          {beside && sectionId !== undefined && (
+            <div className={styles.list}>
+              <SectionEntries key={sectionId} sectionId={sectionId} compact />
+            </div>
+          )}
+          <div className={styles.detail}>{screen()}</div>
+        </div>
+      </div>
+    </VaultContext>
+  );
 }

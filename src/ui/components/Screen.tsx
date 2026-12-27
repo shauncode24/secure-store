@@ -1,6 +1,10 @@
 // The frame of every screen: header, content, and actions pinned at the bottom in thumb reach.
 // Larger and landscape screens rearrange the same three parts, in Screen.module.css.
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
+import { deviceName } from '../../state/platform.ts';
+import { VaultContext } from '../context.ts';
+import { Dial } from '../screens/Dial.tsx';
+import { useDesktop } from '../useDesktop.ts';
 import { Toast } from './Toast.tsx';
 import styles from './Screen.module.css';
 
@@ -14,15 +18,31 @@ interface Props {
    * `side` on wide screens, and `grid` also lays the content out as columns of cards.
    */
   layout?: 'center' | 'split' | 'grid';
+  /** Off for the entry list beside an open entry, which shows the toast itself. */
+  toast?: boolean;
 }
 
-export function Screen({ children, footer, side, layout = 'center' }: Props) {
+export function Screen({ children, footer, side, layout = 'center', toast = true }: Props) {
+  const desktop = useDesktop();
+  // Before the vault is open, a desktop shows the app's name beside the task.
+  const locked = useContext(VaultContext) === null;
+  const branded = desktop && locked && layout === 'center';
+  const classes = [styles.screen, styles[layout], branded && styles.branded];
   return (
-    <main className={`${styles.screen ?? ''} ${styles[layout] ?? ''}`}>
+    <main className={classes.filter(Boolean).join(' ')}>
+      {branded && (
+        <div className={styles.brand}>
+          <div className={styles.brandInner}>
+            <Dial large />
+            <p className={styles.brandName}>Secure Store</p>
+            <p>Encrypted and stored only on this {deviceName}.</p>
+          </div>
+        </div>
+      )}
       {side && <div className={styles.group}>{side}</div>}
       <div className={`${styles.group ?? ''} ${styles.content ?? ''}`}>{children}</div>
       <div className={styles.footer}>
-        <Toast />
+        {toast && <Toast />}
         {footer}
       </div>
     </main>
@@ -35,17 +55,17 @@ export function ScreenHeader({
   title,
   action,
 }: {
-  label: string;
+  label?: string;
   title: string;
-  action: ReactNode;
+  action?: ReactNode;
 }) {
   return (
     <header className={styles.header}>
       <div className={styles.heading}>
-        <p className={styles.crumb}>{label}</p>
+        {label !== undefined && <p className={styles.crumb}>{label}</p>}
         <h1 className={styles.title}>{title}</h1>
       </div>
-      {action}
+      {action && <div className={styles.actions}>{action}</div>}
     </header>
   );
 }

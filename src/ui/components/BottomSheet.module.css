@@ -35,3 +35,9 @@
     border-radius: 24px;
   }
 }
+
+@media (width >= 900px) and (height >= 601px) {
+  .sheet {
+    max-width: 440px;
+  }
+}

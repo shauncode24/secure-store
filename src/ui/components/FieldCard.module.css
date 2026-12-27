@@ -35,6 +35,25 @@
   resize: vertical;
 }
 
+.search {
+  min-height: 48px;
+  padding: 0 14px;
+}
+
+.search .input {
+  align-self: stretch;
+  font-weight: 400;
+  appearance: none;
+}
+
+/* As tall as the buttons beside it in a desktop header. */
+@media (width >= 900px) and (height >= 601px) {
+  .search {
+    min-height: 44px;
+    border-radius: 12px;
+  }
+}
+
 .input::placeholder {
   color: var(--color-text-muted);
 }

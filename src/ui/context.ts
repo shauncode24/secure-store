@@ -19,6 +19,8 @@ export interface VaultContextValue {
   refresh: () => void;
   open: (route: Route) => void;
   back: () => void;
+  /** Leaves the current screens for another, as the desktop sidebar and entry list do. */
+  jump: (...routes: Route[]) => void;
   /** Locks, optionally saying why on the unlock screen. */
   lock: (reason?: string) => void;
   autoLock: AutoLockMinutes;
