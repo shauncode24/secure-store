@@ -52,6 +52,14 @@ export function EntryDetail({ entryId }: { entryId: ID }) {
 
   return (
     <Screen
+      layout="split"
+      side={
+        <ScreenHeader
+          label={`${profile}, ${section}`}
+          title={entry.title}
+          action={<Button onClick={back}>Back</Button>}
+        />
+      }
       footer={
         <>
           <Button
@@ -75,11 +83,6 @@ export function EntryDetail({ entryId }: { entryId: ID }) {
         </>
       }
     >
-      <ScreenHeader
-        label={`${profile}, ${section}`}
-        title={entry.title}
-        action={<Button onClick={back}>Back</Button>}
-      />
       {entry.fields.map((field, i) => {
         if (field.value === '') return null;
         if (isLogin && field.type === 'password') {

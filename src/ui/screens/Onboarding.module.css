@@ -81,3 +81,11 @@
   background: var(--color-surface);
   font-size: 18px;
 }
+
+@media (height <= 600px) {
+  .dial {
+    width: 110px;
+    height: 110px;
+    margin: 0 auto;
+  }
+}

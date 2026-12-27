@@ -70,7 +70,7 @@ Build these once and reuse them everywhere:
 
 - **Theme:** light, as in the mockups: pale grey-green page background, white cards. A dark theme follows the device setting (see section 6).
 - **Cards:** white, thin light border, radius about 14 px, generous padding.
-- **Layout:** mobile-first, single column. Full-width actions pinned at the bottom of the screen, in thumb reach. On the laptop, centre the same layout in a column of about 480 px until desktop designs exist.
+- **Layout:** mobile-first, single column. Full-width actions pinned at the bottom of the screen, in thumb reach. Larger and landscape screens rearrange the same parts (section 6, Screen sizes).
 - **Tints for meaning:** pink = destructive or danger. Cream = caution (weak/fair password strength). Red text = errors.
 - **Typography:** a geometric sans (the mockups look like Google Sans). Large bold page titles (~28 px), a small breadcrumb label above them, bold card titles. **Monospace** for generated passwords.
   - Fonts must be **self-hosted**, because the CSP blocks Google Fonts and other CDNs. Use an open-licence lookalike (for example *Figtree* or *Plus Jakarta Sans*) bundled in `public/fonts/`, falling back to the system font stack.
@@ -183,3 +183,9 @@ These add to, or replace, the descriptions above.
 - **App version card:** the build ID with **Check for update**. A newer build appears in a second card with a green **Install** button. It is hidden in development.
 - **Reminder banner:** cream card with one line ("Last sync: 16 days ago", "Not synced yet", "Last export: …" or "No backup exported yet") and a **Sync** button. It is hidden while the vault has no entries.
 - **QR code:** always dark on white, in both themes, so that cameras can read it.
+
+### Screen sizes
+The mockups are phone portrait, which stays as drawn. `Screen`, `BottomSheet` and their CSS do the rest.
+- **Vault screens, from 800 px wide or on a short landscape screen:** the header and its controls (profile tiles, search) form a left column with the actions under them, and the content sits to the right. The actions stay in view while a long list scrolls. A section's entry cards flow into as many columns as fit.
+- **Lock, setup and pairing screens:** centred in the window on tablets and desktops, with the actions right under the content. On a short landscape screen the actions sit beside the content.
+- **Sheets:** centred dialogs with all corners rounded on tablets and desktops.

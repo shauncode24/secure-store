@@ -75,17 +75,20 @@ export function EntryEditor({ sectionId, entryId }: { sectionId: ID; entryId?: I
 
   return (
     <Screen
+      layout="split"
+      side={
+        <ScreenHeader
+          label={`${repo.getProfile(section.profileId)?.name ?? ''}, ${section.name}`}
+          title={entry ? 'Edit entry' : 'New entry'}
+          action={<Button onClick={back}>Cancel</Button>}
+        />
+      }
       footer={
         <Button variant="primary" block disabled={!ready} onClick={save}>
           Save entry
         </Button>
       }
     >
-      <ScreenHeader
-        label={`${repo.getProfile(section.profileId)?.name ?? ''}, ${section.name}`}
-        title={entry ? 'Edit entry' : 'New entry'}
-        action={<Button onClick={back}>Cancel</Button>}
-      />
       <TextField label="Title" value={title} onChange={setTitle} />
       {fields.map((field) => (
         <div key={field.key} className={styles.group}>

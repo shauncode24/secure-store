@@ -14,6 +14,9 @@
 }
 
 html {
+  /* A scrollbar appearing on a long list must not shift the layout sideways. */
+  scrollbar-gutter: stable;
+
   /* iOS Safari only understands the prefixed form; stops text growing on rotate. */
   /* stylelint-disable-next-line property-no-vendor-prefix */
   -webkit-text-size-adjust: 100%;
@@ -64,9 +67,8 @@ pre {
   outline-offset: 2px;
 }
 
-/* Mobile-first single column; centred at about 480 px on the laptop (DESIGN.md, section 3). */
+/* Mobile-first; each screen sets its own width for larger sizes (components/Screen.module.css). */
 #root {
-  max-width: 480px;
   min-height: 100dvh;
   margin: 0 auto;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)

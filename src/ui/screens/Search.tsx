@@ -23,13 +23,19 @@ export function Search({ profile, query, onQuery }: Props) {
       : repo.listProfileEntries(profile.id).filter((e) => matchesQuery(e, query));
 
   return (
-    <Screen>
-      <ScreenHeader
-        label={profile.name}
-        title="Search"
-        action={<Button onClick={back}>Back</Button>}
-      />
-      <TextField label="Search" value={query} onChange={onQuery} autoFocus />
+    <Screen
+      layout="split"
+      side={
+        <>
+          <ScreenHeader
+            label={profile.name}
+            title="Search"
+            action={<Button onClick={back}>Back</Button>}
+          />
+          <TextField label="Search" value={query} onChange={onQuery} autoFocus />
+        </>
+      }
+    >
       {results.length > 0 && (
         <Card className={styles.list}>
           {results.map((entry) => (

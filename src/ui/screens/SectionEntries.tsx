@@ -65,6 +65,31 @@ export function SectionEntries({ sectionId }: { sectionId: ID }) {
 
   return (
     <Screen
+      layout="grid"
+      side={
+        <>
+          <ScreenHeader
+            label={repo.getProfile(section.profileId)?.name ?? ''}
+            title={section.name}
+            action={<Button onClick={back}>Back</Button>}
+          />
+          <div className={styles.searchRow}>
+            <TextField
+              label="Search"
+              placeholder="Title or username"
+              value={query}
+              onChange={setQuery}
+            />
+            <Button
+              onClick={() => {
+                setDialog({ kind: 'edit', sectionId });
+              }}
+            >
+              Edit section
+            </Button>
+          </div>
+        </>
+      }
       footer={
         <Button
           variant="primary"
@@ -77,27 +102,6 @@ export function SectionEntries({ sectionId }: { sectionId: ID }) {
         </Button>
       }
     >
-      <ScreenHeader
-        label={repo.getProfile(section.profileId)?.name ?? ''}
-        title={section.name}
-        action={<Button onClick={back}>Back</Button>}
-      />
-      <div className={styles.searchRow}>
-        <TextField
-          label="Search"
-          placeholder="Title or username"
-          value={query}
-          onChange={setQuery}
-        />
-        <Button
-          onClick={() => {
-            setDialog({ kind: 'edit', sectionId });
-          }}
-        >
-          Edit section
-        </Button>
-      </div>
-
       {all.length === 0 && <EmptyCard title="No entries yet" text="Add your first one below." />}
       {all.length > 0 && entries.length === 0 && (
         <Card className={styles.none}>Nothing matches “{query.trim()}”.</Card>

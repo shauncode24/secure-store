@@ -41,6 +41,63 @@ export function Home({ profiles, profile, onSelect }: Props) {
 
   return (
     <Screen
+      layout="split"
+      side={
+        <>
+          <ScreenHeader
+            label="Profile"
+            title={profile ? `${possessive(profile.name)} vault` : 'Your vault'}
+            action={
+              <Button
+                onClick={() => {
+                  lock();
+                }}
+              >
+                Lock
+              </Button>
+            }
+          />
+          {reminder && (
+            <Card tone="warning" className={styles.reminder}>
+              <p>{reminder}</p>
+              <Button
+                onClick={() => {
+                  open({ screen: 'settings' });
+                }}
+              >
+                Sync
+              </Button>
+            </Card>
+          )}
+          <div className={styles.tiles}>
+            {profiles.map((p) => (
+              <ProfileTile
+                key={p.id}
+                profile={p}
+                selected={p.id === profile?.id}
+                onClick={() => {
+                  onSelect(p.id);
+                }}
+              />
+            ))}
+            <AddTile
+              onClick={() => {
+                setProfileDialog('new');
+              }}
+            />
+          </div>
+          {profile && (
+            <Button
+              block
+              onClick={() => {
+                setProfileDialog('edit');
+              }}
+            >
+              Edit profile
+            </Button>
+          )}
+        </>
+      }
       footer={
         <nav className={styles.bar}>
           <Button
@@ -70,92 +127,37 @@ export function Home({ profiles, profile, onSelect }: Props) {
         </nav>
       }
     >
-      <ScreenHeader
-        label="Profile"
-        title={profile ? `${possessive(profile.name)} vault` : 'Your vault'}
-        action={
-          <Button
-            onClick={() => {
-              lock();
-            }}
-          >
-            Lock
-          </Button>
-        }
-      />
-      {reminder && (
-        <Card tone="warning" className={styles.reminder}>
-          <p>{reminder}</p>
-          <Button
-            onClick={() => {
-              open({ screen: 'settings' });
-            }}
-          >
-            Sync
-          </Button>
-        </Card>
-      )}
-      <div className={styles.tiles}>
-        {profiles.map((p) => (
-          <ProfileTile
-            key={p.id}
-            profile={p}
-            selected={p.id === profile?.id}
-            onClick={() => {
-              onSelect(p.id);
-            }}
-          />
-        ))}
-        <AddTile
-          onClick={() => {
-            setProfileDialog('new');
-          }}
-        />
-      </div>
-
       {!profile ? (
         <EmptyCard title="No profiles yet" text="Add one for each person, starting with you." />
+      ) : sections.length === 0 ? (
+        <EmptyCard title="No sections yet" text="Add one, such as School or Games." />
       ) : (
-        <>
-          <Button
-            block
-            onClick={() => {
-              setProfileDialog('edit');
-            }}
-          >
-            Edit profile
-          </Button>
-          {sections.length === 0 ? (
-            <EmptyCard title="No sections yet" text="Add one, such as School or Games." />
-          ) : (
-            <Card className={styles.list}>
-              {sections.map((section) => (
-                <div key={section.id} className={styles.row}>
-                  <button
-                    type="button"
-                    className={styles.rowOpen}
-                    onClick={() => {
-                      open({ screen: 'section', sectionId: section.id });
-                    }}
-                  >
-                    <span className={styles.rowName}>{section.name}</span>
-                    <span className={styles.muted}>
-                      {entries.filter((e) => e.sectionId === section.id).length}
-                    </span>
-                  </button>
-                  <Button
-                    aria-label={`Edit ${section.name}`}
-                    onClick={() => {
-                      setSectionDialog({ kind: 'edit', sectionId: section.id });
-                    }}
-                  >
-                    Edit
-                  </Button>
-                </div>
-              ))}
-            </Card>
-          )}
-        </>
+        <Card className={styles.list}>
+          {sections.map((section) => (
+            <div key={section.id} className={styles.row}>
+              <button
+                type="button"
+                className={styles.rowOpen}
+                onClick={() => {
+                  open({ screen: 'section', sectionId: section.id });
+                }}
+              >
+                <span className={styles.rowName}>{section.name}</span>
+                <span className={styles.muted}>
+                  {entries.filter((e) => e.sectionId === section.id).length}
+                </span>
+              </button>
+              <Button
+                aria-label={`Edit ${section.name}`}
+                onClick={() => {
+                  setSectionDialog({ kind: 'edit', sectionId: section.id });
+                }}
+              >
+                Edit
+              </Button>
+            </div>
+          ))}
+        </Card>
       )}
 
       {profileDialog === 'new' && <ProfileSheet onClose={close} onSaved={onSelect} />}

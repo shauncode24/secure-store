@@ -27,3 +27,11 @@
   font-size: 24px;
   line-height: 1.2;
 }
+
+/* On a tablet or desktop the sheet is a dialog in the middle of the window. */
+@media (width >= 600px) and (height >= 601px) {
+  .sheet {
+    margin: auto;
+    border-radius: 24px;
+  }
+}

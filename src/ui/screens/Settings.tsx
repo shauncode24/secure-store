@@ -93,6 +93,14 @@ export function Settings({ profileCount }: { profileCount: number }) {
 
   return (
     <Screen
+      layout="split"
+      side={
+        <ScreenHeader
+          label={allProfiles(profileCount)}
+          title="Sync and backup"
+          action={<Button onClick={back}>Done</Button>}
+        />
+      }
       footer={
         <>
           <FieldCard
@@ -122,12 +130,6 @@ export function Settings({ profileCount }: { profileCount: number }) {
         </>
       }
     >
-      <ScreenHeader
-        label={allProfiles(profileCount)}
-        title="Sync and backup"
-        action={<Button onClick={back}>Done</Button>}
-      />
-
       <Card className={styles.panel}>
         {devices.length === 0 ? (
           <>
