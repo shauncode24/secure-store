@@ -21,7 +21,7 @@
 | Backup file leaked | ✅ | Same encryption as the vault. It is only as strong as the master password. |
 | Stranger finds the URL | ✅ | They get an empty app with no data. Cloudflare Access is not used (section 5), so they can load it. |
 | Stranger uses the relay | ⚠️ | They cannot find your room without the pairing key. Heavy use could exhaust the free plan’s daily limits, which stops sync until they reset. |
-| Brute-forcing a weak master password | ⚠️ | Argon2id slows guessing down. **A strong passphrase (5 or more random words) is still required.** |
+| Brute-forcing a weak master password | ⚠️ | Argon2id slows guessing down. **Any password is accepted, so choosing a strong passphrase (5 or more random words) is up to you.** |
 | **Malicious code served from hosting**, because your Cloudflare or Git account is compromised | ⚠️ | This is the biggest real risk of any hosted web app. See section 6. |
 | Device unlocked and left unattended | ⚠️ | Auto-lock on inactivity or when the tab is hidden. Lock manually. |
 | Malware or keylogger on the device | ❌ | No app can defend against a compromised OS. Keep devices updated. |
@@ -44,7 +44,7 @@ random vaultKey (256-bit, generated once) ◄───────────�
 - **AAD:** the vault format version and blob ID are bound as AAD, so the ciphertext cannot be relabelled as another format or kind of data.
 - **KDF parameters** are stored in the header, so they can be raised later (re-wrap on next unlock).
 - **Key objects:** imported as `extractable: false` wherever WebCrypto allows it.
-- **Master password strength:** zxcvbn-style estimation at setup. Refuse anything below roughly 60 bits, and suggest a generated passphrase.
+- **Master password strength:** a rough estimate at setup, shown as advice. Nothing is refused except an empty password (changed 2026-12-27).
 
 **Profiles:** there are no per-profile secrets, because you are the only user. All profiles live in the same encrypted vault.
 

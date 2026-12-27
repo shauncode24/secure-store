@@ -9,7 +9,7 @@ export interface Strength {
   level: StrengthLevel;
 }
 
-/** A master password needs at least this much (SECURITY.md, section 3). */
+/** Where a master password counts as strong. Advice only: any password is accepted. */
 export const MIN_MASTER_BITS = 60;
 
 const FAIR_BITS = 40;

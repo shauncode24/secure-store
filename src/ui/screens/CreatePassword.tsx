@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { measureStrength, MIN_MASTER_BITS } from '../../passwords/strength.ts';
 import { deviceName } from '../../state/platform.ts';
 import { Button } from '../components/Button.tsx';
 import { Card } from '../components/Card.tsx';
@@ -21,9 +20,8 @@ export function CreatePassword({ onCreate, onBack }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const strongEnough = measureStrength(password).bits >= MIN_MASTER_BITS;
   const mismatch = again !== '' && again !== password;
-  const ready = strongEnough && again === password && kept && !busy;
+  const ready = password !== '' && again === password && kept && !busy;
 
   async function create() {
     if (!ready) return;
