@@ -55,7 +55,7 @@ Vault (one per device, unlocked by a master password)
 | # | Feature | Notes |
 |---|---------|-------|
 | F1 | First-run setup | Create master password, with a strength meter. Show a recovery warning: there is no "forgot password". |
-| F2 | Unlock / lock | Master password unlock. Auto-lock after inactivity (default 5 min), when the tab is hidden, and with a manual lock button. |
+| F2 | Unlock / lock | Master password unlock. Auto-lock after inactivity (default 5 min, or no time limit), when the app is closed, and with a manual lock button. Leaving the app does not lock it (changed 2026-12-27). |
 | F3 | Profiles | Create, rename, delete and pick a colour from the profile palette in `colors.css`. Switch between profiles from the top bar. |
 | F4 | Sections | Add (name only), rename, reorder (Up / Down) and delete. Deleting asks for confirmation and states how many entries go with it. |
 | F5 | Entries | Create, edit, delete. Passwords are masked by default, with reveal and copy buttons. |
@@ -103,7 +103,7 @@ iOS Safari is the most restrictive platform here, so it drives several requireme
 - **The installed app and Safari have separate storage.** A vault created in a Safari tab won't appear in the Home Screen app. Create the vault only inside the installed app.
 - **Persistent storage:** call `navigator.storage.persist()` (supported since Safari 17) to lower the eviction risk further.
 - **Clipboard auto-clear does not work reliably on iOS.** Safari only lets a page write to the clipboard during a user tap, so a timer can't clear it 30 s later. Instead, offer a **"Clear clipboard" button** and show a reminder after each copy.
-- **Auto-lock:** use `visibilitychange` (fires when you switch apps or lock the phone) and lock immediately. Background timers are paused on iOS, so don't rely on them.
+- **Auto-lock:** background timers are paused on iOS, so the clock is also checked on `visibilitychange`, when the app comes back. Until then a paused app keeps its keys in memory.
 - **Sync and backup reminders:** iOS can still lose web app data, for example if the app is removed from the Home Screen or the phone is restored. Regular syncing keeps a full copy on the laptop. Show a reminder banner if the last sync or export is more than 14 days old.
 - **Sync needs the app in the foreground:** iOS suspends web apps in the background, which drops the connection. The Sync screen keeps the phone awake (Screen Wake Lock API) while syncing, and asks you to stay on the screen.
 - **Camera for pairing:** scanning the pairing QR code uses `getUserMedia` inside the Home Screen app, which iOS supports. iOS asks for camera permission the first time.

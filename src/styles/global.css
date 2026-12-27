@@ -56,6 +56,11 @@ button {
   background: transparent;
 }
 
+/* Out of view while unlocked (App.tsx). Opacity keeps the focus and the cursor where they were. */
+[data-covered] :is(body, dialog, [popover]) {
+  opacity: 0;
+}
+
 /* Edge adds its own reveal button, which would duplicate the app's Show buttons. */
 /* stylelint-disable-next-line selector-pseudo-element-no-unknown, selector-no-vendor-prefix */
 input::-ms-reveal {

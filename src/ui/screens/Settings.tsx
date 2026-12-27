@@ -3,7 +3,7 @@ import { useState } from 'react';
 import type { PairedDevice } from '../../model/types.ts';
 import { ago, lastSync } from '../../state/reminder.ts';
 import { isIOS } from '../../state/platform.ts';
-import { AUTO_LOCK_MINUTES } from '../../storage/settings.ts';
+import { AUTO_LOCK_MINUTES, type AutoLockMinutes } from '../../storage/settings.ts';
 import { backupFileName, parseBackup } from '../../sync/backup.ts';
 import { BottomSheet } from '../components/BottomSheet.tsx';
 import { Button } from '../components/Button.tsx';
@@ -37,6 +37,9 @@ type Dialog =
   | { kind: 'sync'; device: PairedDevice }
   | { kind: 'remove'; device: PairedDevice }
   | { kind: 'import'; mode: ImportMode; text: string };
+
+const autoLockLabel = (minutes: AutoLockMinutes) =>
+  minutes === 0 ? 'Only when closed' : `After ${count(minutes, 'minute')}`;
 
 const synced = (at: number | undefined) =>
   at === undefined ? 'Not synced yet' : `Synced ${ago(at)}`;
@@ -117,7 +120,7 @@ export function Settings({
         showDevice && (
           <>
             <FieldCard
-              label="Auto-lock after"
+              label="Auto-lock"
               actions={
                 <Button
                   variant="muted"
@@ -129,7 +132,7 @@ export function Settings({
                 </Button>
               }
             >
-              {count(autoLock, 'minute')}
+              {autoLockLabel(autoLock)}
             </FieldCard>
             <Button
               variant="strong"
@@ -249,11 +252,12 @@ export function Settings({
 
       {dialog?.kind === 'autoLock' && (
         <OptionsSheet
-          title="Auto-lock after"
-          subtitle="It also locks as soon as you leave the app."
+          title="Auto-lock"
+          subtitle="Counted from when you last used the app. Closing it always locks."
           options={AUTO_LOCK_MINUTES.map((minutes) => ({
             value: minutes,
-            label: count(minutes, 'minute'),
+            label: autoLockLabel(minutes),
+            ...(minutes === 0 && { detail: 'Stays open until you lock it or close the tab' }),
           }))}
           selected={autoLock}
           onSelect={setAutoLock}

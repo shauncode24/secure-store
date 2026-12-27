@@ -149,7 +149,7 @@ There is no separate password verifier: unwrapping `wrappedVaultKey` is authenti
 ```
 Locked ──(master password)──► derive KEK (Argon2id) ──► unwrap vaultKey ──► decrypt vault ──► Unlocked
    ▲                                                                                        │
-   └────── auto-lock timer / tab hidden / manual lock: drop keys + decrypted state ◄────────┘
+   └────── auto-lock timer / app closed / manual lock: drop keys + decrypted state ◄────────┘
 ```
 - The vault key is a **non-extractable** `CryptoKey`, so script code can never read its raw bytes.
 - On lock, the app clears every reference to the decrypted data. JS cannot securely zero memory, so the defence is short unlock windows.

@@ -73,7 +73,7 @@ export function App() {
   }, []);
 
   const lock = useCallback((reason = '') => {
-    // Rendered at once, so that nothing secret is left on screen in the app switcher's snapshot.
+    // Rendered at once, so that nothing secret is left on screen, even for a frame.
     flushSync(() => {
       setState((current) => {
         if (current.status !== 'unlocked') return current;
@@ -84,16 +84,38 @@ export function App() {
   }, []);
 
   const unlocked = state.status === 'unlocked';
-  const idleMs = holds > 0 ? HELD_MS : autoLock * 60_000;
+  const chosenMs = autoLock * 60_000;
+  const idleMs = holds > 0 ? Math.max(HELD_MS, chosenMs) : chosenMs;
   useEffect(() => {
-    if (!unlocked) return;
+    if (!unlocked || autoLock === 0) return;
     return startAutoLock({
       idleMs,
       onLock: () => {
         lock();
       },
     });
-  }, [unlocked, idleMs, lock]);
+  }, [unlocked, autoLock, idleMs, lock]);
+
+  useEffect(() => {
+    if (!unlocked) return;
+    // Blank while out of view, so that the app switcher's picture shows nothing secret.
+    const root = document.documentElement;
+    const cover = () => {
+      root.toggleAttribute('data-covered', document.hidden);
+    };
+    // A closed page can be kept in memory by the browser and brought back.
+    const onLeave = () => {
+      lock();
+    };
+    cover();
+    document.addEventListener('visibilitychange', cover);
+    window.addEventListener('pagehide', onLeave);
+    return () => {
+      root.removeAttribute('data-covered');
+      document.removeEventListener('visibilitychange', cover);
+      window.removeEventListener('pagehide', onLeave);
+    };
+  }, [unlocked, lock]);
 
   async function enter(db: VaultDb, repo: VaultRepository) {
     setAutoLock(await readAutoLock(db));

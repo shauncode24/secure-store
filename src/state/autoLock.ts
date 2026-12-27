@@ -1,4 +1,4 @@
-// Locks when the app is hidden, and after a spell of inactivity (SECURITY.md, section 4).
+// Locks after a spell of inactivity, whether or not the app is in view (SECURITY.md, section 4).
 
 const ACTIVITY = ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'];
 
@@ -36,14 +36,13 @@ export function startAutoLock({ idleMs, onLock, target = document }: AutoLockOpt
     if (Date.now() - last >= idleMs) lock();
     else arm();
   };
+  // Phones pause timers in the background too. Coming back is not activity, so it renews nothing.
   const onVisibility = () => {
-    if (target.hidden) lock();
+    if (!target.hidden && Date.now() - last >= idleMs) lock();
   };
 
   target.addEventListener('visibilitychange', onVisibility);
   for (const type of ACTIVITY) target.addEventListener(type, onActivity, true);
   arm();
-  // The app may have been hidden while the password was still being checked.
-  if (target.hidden) queueMicrotask(lock);
   return stop;
 }

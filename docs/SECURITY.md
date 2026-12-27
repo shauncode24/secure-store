@@ -23,7 +23,7 @@
 | Stranger uses the relay | ⚠️ | They cannot find your room without the pairing key. Heavy use could exhaust the free plan’s daily limits, which stops sync until they reset. |
 | Brute-forcing a weak master password | ⚠️ | Argon2id slows guessing down. **Any password is accepted, so choosing a strong passphrase (5 or more random words) is up to you.** |
 | **Malicious code served from hosting**, because your Cloudflare or Git account is compromised | ⚠️ | This is the biggest real risk of any hosted web app. See section 6. |
-| Device unlocked and left unattended | ⚠️ | Auto-lock on inactivity or when the tab is hidden. Lock manually. |
+| Device unlocked and left unattended | ⚠️ | Auto-lock on inactivity, unless set to "Only when closed". Switching away does not lock. Lock manually. |
 | Malware or keylogger on the device | ❌ | No app can defend against a compromised OS. Keep devices updated. |
 | Malicious browser extension | ❌ / ⚠️ | Extensions can read pages. Use a browser profile with no extensions for this app, or the installed PWA. |
 | Forgot master password | ❌ (by design) | No recovery exists, because a recovery path would be a backdoor. Keep a written copy of the master password somewhere physically safe. |
@@ -62,7 +62,9 @@ pairingKey (32 random bytes, from the QR code; stored inside both encrypted vaul
 - Sync only runs while both vaults are unlocked. Pairing keys are never stored outside the encrypted vault.
 
 ## 4. App-level protections
-- Auto-lock: 5 minutes of inactivity by default, immediately on `visibilitychange → hidden` (configurable), and on page unload. On iOS, rely on `visibilitychange`, because timers pause in the background.
+- Auto-lock: after 5 minutes of inactivity by default (1 to 60 minutes, or no time limit), and always when the page is closed (`pagehide`). Switching tabs or apps does not lock (the owner’s choice, 2026-12-27), but the time keeps counting. iOS pauses timers in the background, so the time is checked again on return, and the keys stay in memory until then. The page is blank while out of view, so app switcher pictures show nothing.
+- With no time limit, an unlocked vault stays open even after the computer sleeps. The device’s own screen lock is then the only protection.
+- The auto-lock choice is stored unencrypted, so someone who can edit this browser’s storage could lengthen it.
 - Clipboard: cleared 30 seconds after a copy on Windows. On iOS, a timer can't clear it, so the app shows a "Clear clipboard" button and a reminder after each copy.
 - Passwords masked by default, with press-and-hold or tap to reveal.
 - No `console.log` of secrets, enforced with a lint rule in the crypto and state folders.
@@ -132,7 +134,7 @@ If an attacker can change the JavaScript Cloudflare serves, the next time you un
 - [ ] CSP has no violations in the console, and securityheaders.com shows grade A
 - [ ] On the iPhone, the app installs from the Home Screen and works in airplane mode
 - [ ] No backups saved to iCloud Drive
-- [ ] Auto-lock works on timeout and when switching tabs or apps (on the phone too)
+- [ ] Auto-lock works on timeout, including while in another tab or app (on the phone too), and on closing
 - [ ] Backup export → wipe site data → import restores everything
 - [ ] No injected Cloudflare scripts in the served HTML
 - [ ] No backup files in the OneDrive-synced project folder

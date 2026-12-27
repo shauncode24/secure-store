@@ -157,7 +157,7 @@ Built in the same visual language, from the shared components in section 2.
 ### Others
 - **Dark mode:** follows the device’s light/dark setting unless one is chosen under Appearance. It uses the same tokens, with dark values in the `:root[data-theme='dark']` block of `colors.css`. Dark grey-green page, slightly lighter cards. Near-black buttons and the toast invert to near-white with dark text, and solid red buttons use a lighter red with dark text. No mockups exist for it, so the values were checked for WCAG AA contrast.
 - **Appearance:** a card on Sync and backup, above App version, with three buttons: **Auto** (the default) / **Light** / **Dark**, as a segmented toggle. The choice applies to every screen, including the lock screen, and belongs to this device.
-- **Auto-lock picker (sheet):** 1 / 5 / 15 minutes of inactivity. The app always locks as soon as it is hidden, so there is no "Immediately" choice.
+- **Auto-lock picker (sheet):** 1 / 5 / 15 / 30 / 60 minutes of inactivity, or "Only when closed". Leaving the app does not lock it, but the time keeps counting, and the screen is blank while it is out of view.
 - **Edit entry:** the New entry editor, pre-filled, titled "Edit entry".
 - **Empty section:** a card saying "No entries yet" / "Add your first one below."
 - **No search results:** a card saying "Nothing matches "<query>"."

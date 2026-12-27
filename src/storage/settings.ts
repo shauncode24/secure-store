@@ -1,7 +1,8 @@
 // Preferences of this device. They are not secret, so they sit in `meta`, outside the vault.
 import type { SettingsRecord, VaultDb } from './db.ts';
 
-export const AUTO_LOCK_MINUTES = [1, 5, 15] as const;
+/** Minutes without activity. 0 is no time limit: it then locks by hand, or when the app is closed. */
+export const AUTO_LOCK_MINUTES = [1, 5, 15, 30, 60, 0] as const;
 export type AutoLockMinutes = (typeof AUTO_LOCK_MINUTES)[number];
 export const DEFAULT_AUTO_LOCK: AutoLockMinutes = 5;
 
@@ -18,7 +19,6 @@ async function update(db: VaultDb, change: Partial<SettingsRecord>): Promise<voi
 
 export async function readAutoLock(db: VaultDb): Promise<AutoLockMinutes> {
   const { autoLockMinutes } = await readRecord(db);
-  // Only the offered values: an edited record must not be able to switch auto-lock off.
   return AUTO_LOCK_MINUTES.find((m) => m === autoLockMinutes) ?? DEFAULT_AUTO_LOCK;
 }
 

@@ -181,7 +181,7 @@ export class VaultRepository {
 
   /**
    * Drops the key and the decrypted data at once. Saves that were already started still finish,
-   * so locking (for example when the tab is hidden) does not lose an edit.
+   * so locking (for example when the time runs out) does not lose an edit.
    */
   lock(): void {
     this.#session = null;

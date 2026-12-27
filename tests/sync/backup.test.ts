@@ -146,4 +146,9 @@ describe('device settings', () => {
     await writeLastExport(db, 456);
     expect(await readAutoLock(db)).toBe(15);
   });
+
+  it('keeps the choice of no time limit', async () => {
+    await writeAutoLock(db, 0);
+    expect(await readAutoLock(db)).toBe(0);
+  });
 });

@@ -38,17 +38,29 @@ describe('startAutoLock', () => {
     expect(onLock).not.toHaveBeenCalled();
   });
 
-  it('locks at once when hidden', () => {
+  it('stays open when hidden, and still counts the time', () => {
     start();
     target.hidden = true;
     target.fire('visibilitychange');
+    vi.advanceTimersByTime(IDLE - 1);
+    expect(onLock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
     expect(onLock).toHaveBeenCalledOnce();
   });
 
-  it('locks if already hidden when it starts', async () => {
-    target.hidden = true;
+  it('does not take coming back into view as activity', () => {
     start();
-    await Promise.resolve();
+    vi.advanceTimersByTime(IDLE - 1);
+    target.fire('visibilitychange');
+    expect(onLock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(onLock).toHaveBeenCalledOnce();
+  });
+
+  it('locks on coming back if the time ran out while timers were paused', () => {
+    start();
+    vi.setSystemTime(Date.now() + IDLE);
+    target.fire('visibilitychange');
     expect(onLock).toHaveBeenCalledOnce();
   });
 
@@ -61,7 +73,7 @@ describe('startAutoLock', () => {
 
   it('does nothing once stopped', () => {
     start()();
-    target.hidden = true;
+    vi.setSystemTime(Date.now() + IDLE);
     target.fire('visibilitychange');
     vi.advanceTimersByTime(IDLE * 2);
     expect(onLock).not.toHaveBeenCalled();
