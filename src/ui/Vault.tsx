@@ -5,6 +5,7 @@ import type { AutoLockMinutes } from '../storage/settings.ts';
 import type { VaultRepository } from '../storage/repository.ts';
 import { Sidebar } from './components/Sidebar.tsx';
 import { VaultContext, type Route, type VaultContextValue } from './context.ts';
+import { DesktopSection } from './screens/DesktopSection.tsx';
 import { EntryDetail } from './screens/EntryDetail.tsx';
 import { EntryEditor } from './screens/EntryEditor.tsx';
 import { Home } from './screens/Home.tsx';
@@ -69,22 +70,31 @@ export function Vault(props: Props) {
   const profiles = repo.listProfiles();
   const profile = profiles.find((p) => p.id === profileId) ?? profiles[0];
 
+  const selectProfile = (id: ID) => {
+    setProfileId(id);
+    setStack([{ screen: 'home' }]);
+  };
+  const search = (text: string) => {
+    value.open({ screen: 'search' });
+    setQuery(text);
+  };
+
   function screen() {
     switch (route.screen) {
       case 'home':
         return (
-          <Home
-            profiles={profiles}
-            profile={profile}
-            onSelect={setProfileId}
-            onSearch={(text) => {
-              value.open({ screen: 'search' });
-              setQuery(text);
-            }}
-          />
+          <Home profiles={profiles} profile={profile} onSelect={selectProfile} onSearch={search} />
         );
       case 'section':
-        return <SectionEntries key={route.sectionId} sectionId={route.sectionId} />;
+        return desktop ? (
+          <DesktopSection
+            key={route.sectionId}
+            sectionId={route.sectionId}
+            topBar={{ profiles, profile, onSelect: selectProfile, onSearch: search }}
+          />
+        ) : (
+          <SectionEntries key={route.sectionId} sectionId={route.sectionId} />
+        );
       case 'entry':
         return <EntryDetail key={route.entryId} entryId={route.entryId} />;
       case 'editor':
@@ -98,7 +108,7 @@ export function Vault(props: Props) {
       case 'search':
         return profile && <Search profile={profile} query={query} onQuery={setQuery} />;
       case 'settings':
-        return <Settings profileCount={profiles.length} />;
+        return <Settings profileCount={profiles.length} part={route.part} />;
       case 'pair':
         return <PairDevice />;
     }
@@ -117,17 +127,11 @@ export function Vault(props: Props) {
     <VaultContext value={value}>
       <div className={styles.shell}>
         {desktop && (
-          <Sidebar
-            profiles={profiles}
-            profile={profile}
-            route={route}
-            onProfile={(id) => {
-              setProfileId(id);
-              setStack([{ screen: 'home' }]);
-            }}
-          />
+          <Sidebar profiles={profiles} profile={profile} route={route} onProfile={selectProfile} />
         )}
-        <div className={styles.main}>
+        <div
+          className={`${styles.main ?? ''} ${route.screen === 'home' || route.screen === 'section' ? (styles.flush ?? '') : ''}`}
+        >
           {beside && sectionId !== undefined && (
             <div className={styles.list}>
               <SectionEntries key={sectionId} sectionId={sectionId} compact />

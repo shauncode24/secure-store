@@ -39,5 +39,14 @@
 @media (width >= 900px) and (height >= 601px) {
   .sheet {
     max-width: 440px;
+    background: var(--color-surface);
+  }
+
+  .body {
+    padding: 24px;
+  }
+
+  .title {
+    font-weight: 400;
   }
 }

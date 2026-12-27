@@ -8,3 +8,17 @@
   background: var(--color-strong);
   color: var(--color-on-strong);
 }
+
+@media (width >= 900px) and (height >= 601px) {
+  /* A small bar over the page, so that it moves nothing. */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 276px;
+    z-index: 1;
+    gap: 32px;
+    border-radius: 12px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px var(--color-shadow);
+  }
+}

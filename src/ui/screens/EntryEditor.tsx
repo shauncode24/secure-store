@@ -57,6 +57,7 @@ export function EntryEditor({ sectionId, entryId }: { sectionId: ID; entryId?: I
   return (
     <Screen
       layout="split"
+      panel
       side={
         <ScreenHeader
           label={`${repo.getProfile(section.profileId)?.name ?? ''}, ${section.name}`}

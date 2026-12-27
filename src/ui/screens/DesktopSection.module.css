@@ -1,0 +1,225 @@
+/* Only shown on a desktop (useDesktop), so nothing here needs a width query for phones. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: 20px 28px 32px;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: -10px;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.crumbs button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.here {
+  min-width: 0;
+  padding-left: 10px;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header > button {
+  flex: none;
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.heading h1 {
+  overflow-wrap: anywhere;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.heading p {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.search {
+  flex: 1;
+}
+
+.search > div {
+  border-color: var(--color-border);
+  border-radius: 12px;
+}
+
+.none {
+  padding: 24px;
+}
+
+.entries[data-layout='list'] {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.columns,
+.entries[data-layout='list'] > .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 3fr) 270px;
+  align-items: center;
+  column-gap: 16px;
+  padding: 0 12px 0 24px;
+}
+
+.columns {
+  min-height: 46px;
+  border-radius: 13px 13px 0 0;
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.entries[data-layout='list'] > .entry {
+  min-height: 76px;
+  border-top: 1px solid var(--color-border);
+}
+
+.entries[data-layout='grid'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 16px;
+}
+
+.entries[data-layout='grid'] > .entry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.name:hover .title {
+  text-decoration: underline;
+}
+
+.site {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.user,
+.secret {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.entries[data-layout='grid'] .actions {
+  justify-content: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.actions > button {
+  padding-inline: 14px;
+  border-radius: 10px;
+}
+
+.actions > .edit {
+  margin-left: 8px;
+}
+
+.actions > .more {
+  min-width: 36px;
+  padding-inline: 0;
+  color: var(--color-text);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.crumbs button:hover {
+  background: var(--color-surface-muted);
+}
+
+/* A narrow window: the username goes under the title, which leaves room for the password. */
+@media (width < 1100px) {
+  .columns,
+  .entries[data-layout='list'] > .entry {
+    grid-template-columns: minmax(0, 3fr) minmax(96px, 2fr) 262px;
+    column-gap: 12px;
+    padding-left: 20px;
+  }
+
+  .columns > :nth-child(2) {
+    display: none;
+  }
+
+  .entries[data-layout='list'] > .entry {
+    padding-block: 10px;
+  }
+
+  .entries[data-layout='list'] .name {
+    padding: 0;
+  }
+
+  .entries[data-layout='list'] .user {
+    grid-row: 2;
+    font-size: 14px;
+  }
+
+  .entries[data-layout='list'] .secret,
+  .entries[data-layout='list'] .actions {
+    grid-row: 1 / span 2;
+  }
+}

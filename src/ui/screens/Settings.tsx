@@ -20,6 +20,7 @@ import { ConfirmDelete } from '../sheets/ConfirmDelete.tsx';
 import { ImportSheet, type ImportMode } from '../sheets/ImportSheet.tsx';
 import { OptionsSheet } from '../sheets/OptionsSheet.tsx';
 import { SyncSheet } from '../sheets/SyncSheet.tsx';
+import { useDesktop } from '../useDesktop.ts';
 import styles from './Sync.module.css';
 
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
@@ -40,7 +41,17 @@ type Dialog =
 const synced = (at: number | undefined) =>
   at === undefined ? 'Not synced yet' : `Synced ${ago(at)}`;
 
-export function Settings({ profileCount }: { profileCount: number }) {
+export function Settings({
+  profileCount,
+  part = 'sync',
+}: {
+  profileCount: number;
+  /** What a desktop shows. A phone shows everything. */
+  part?: 'sync' | 'device' | undefined;
+}) {
+  const desktop = useDesktop();
+  const showSync = !desktop || part === 'sync';
+  const showDevice = !desktop || part === 'device';
   const vault = useVault();
   const { repo, open, back, lock, refresh, autoLock, setAutoLock } = vault;
   const [dialog, setDialog] = useState<Dialog>();
@@ -97,134 +108,144 @@ export function Settings({ profileCount }: { profileCount: number }) {
       layout="split"
       side={
         <ScreenHeader
-          label={allProfiles(profileCount)}
-          title="Sync and backup"
+          label={showSync ? allProfiles(profileCount) : 'This device'}
+          title={showSync ? 'Sync and backup' : 'Settings'}
           action={<Button onClick={back}>Done</Button>}
         />
       }
       footer={
-        <>
-          <FieldCard
-            label="Auto-lock after"
-            actions={
-              <Button
-                variant="muted"
-                onClick={() => {
-                  setDialog({ kind: 'autoLock' });
-                }}
-              >
-                Change
-              </Button>
-            }
-          >
-            {count(autoLock, 'minute')}
-          </FieldCard>
-          <Button
-            variant="strong"
-            block
-            onClick={() => {
-              lock();
-            }}
-          >
-            Lock now
-          </Button>
-        </>
-      }
-    >
-      <Card className={styles.panel}>
-        {devices.length === 0 ? (
+        showDevice && (
           <>
-            <h2 className={styles.heading}>No device paired</h2>
-            <Button
-              variant="primary"
-              block
-              onClick={() => {
-                open({ screen: 'pair' });
-              }}
-            >
-              Pair a device
-            </Button>
-          </>
-        ) : (
-          <>
-            <h2 className={styles.heading}>
-              {latest === undefined
-                ? 'Not synced yet'
-                : `Last synced: ${ago(latest)} · with your ${latestName ?? 'other device'}`}
-            </h2>
-            <Button
-              variant="primary"
-              block
-              onClick={() => {
-                const [only] = devices;
-                if (devices.length === 1 && only) setDialog({ kind: 'sync', device: only });
-                else setDialog({ kind: 'choose' });
-              }}
-            >
-              Sync now
-            </Button>
-            <p>On the same Wi-Fi, tap Sync on both devices.</p>
-          </>
-        )}
-      </Card>
-
-      {devices.length > 0 && (
-        <>
-          <Card className={styles.devices}>
-            {devices.map((device) => (
-              <div key={device.id} className={styles.device}>
-                <p>
-                  <strong>Your {device.name}</strong>
-                  <br />
-                  <span className={styles.muted}>{synced(device.lastSyncAt)}</span>
-                </p>
+            <FieldCard
+              label="Auto-lock after"
+              actions={
                 <Button
-                  variant="dangerSoft"
+                  variant="muted"
                   onClick={() => {
-                    setDialog({ kind: 'remove', device });
+                    setDialog({ kind: 'autoLock' });
                   }}
                 >
-                  Remove
+                  Change
                 </Button>
-              </div>
-            ))}
+              }
+            >
+              {count(autoLock, 'minute')}
+            </FieldCard>
+            <Button
+              variant="strong"
+              block
+              onClick={() => {
+                lock();
+              }}
+            >
+              Lock now
+            </Button>
+          </>
+        )
+      }
+    >
+      {showSync && (
+        <>
+          <Card className={styles.panel}>
+            {devices.length === 0 ? (
+              <>
+                <h2 className={styles.heading}>No device paired</h2>
+                <Button
+                  variant="primary"
+                  block
+                  onClick={() => {
+                    open({ screen: 'pair' });
+                  }}
+                >
+                  Pair a device
+                </Button>
+              </>
+            ) : (
+              <>
+                <h2 className={styles.heading}>
+                  {latest === undefined
+                    ? 'Not synced yet'
+                    : `Last synced: ${ago(latest)} · with your ${latestName ?? 'other device'}`}
+                </h2>
+                <Button
+                  variant="primary"
+                  block
+                  onClick={() => {
+                    const [only] = devices;
+                    if (devices.length === 1 && only) setDialog({ kind: 'sync', device: only });
+                    else setDialog({ kind: 'choose' });
+                  }}
+                >
+                  Sync now
+                </Button>
+                <p>On the same Wi-Fi, tap Sync on both devices.</p>
+              </>
+            )}
           </Card>
-          <Button
-            block
-            onClick={() => {
-              open({ screen: 'pair' });
-            }}
-          >
-            Pair another device
-          </Button>
+
+          {devices.length > 0 && (
+            <>
+              <Card className={styles.devices}>
+                {devices.map((device) => (
+                  <div key={device.id} className={styles.device}>
+                    <p>
+                      <strong>Your {device.name}</strong>
+                      <br />
+                      <span className={styles.muted}>{synced(device.lastSyncAt)}</span>
+                    </p>
+                    <Button
+                      variant="dangerSoft"
+                      onClick={() => {
+                        setDialog({ kind: 'remove', device });
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+              </Card>
+              <Button
+                block
+                onClick={() => {
+                  open({ screen: 'pair' });
+                }}
+              >
+                Pair another device
+              </Button>
+            </>
+          )}
+
+          <Card className={styles.panel}>
+            <h2 className={styles.heading}>
+              {vault.lastExportAt === undefined
+                ? 'Never exported'
+                : `Last export: ${ago(vault.lastExportAt)}`}
+            </h2>
+            <Button variant="strong" block onClick={() => void exportFile()}>
+              Export encrypted file
+            </Button>
+            <p>
+              {isIOS
+                ? 'Save to On My iPhone, send with LocalSend. Not iCloud Drive.'
+                : 'Keep it on a USB drive, or send it with LocalSend. Not OneDrive.'}
+            </p>
+          </Card>
+          {notice && <p role="status">{notice}</p>}
+          {error && <ErrorText>{error}</ErrorText>}
+          <FieldCard label="Merge from file" actions={choose('merge')}>
+            Newest copy wins
+          </FieldCard>
+          <FieldCard label="Replace from file" tone="danger" actions={choose('replace')}>
+            Erases this vault first
+          </FieldCard>
         </>
       )}
-
-      <Card className={styles.panel}>
-        <h2 className={styles.heading}>
-          {vault.lastExportAt === undefined
-            ? 'Never exported'
-            : `Last export: ${ago(vault.lastExportAt)}`}
-        </h2>
-        <Button variant="strong" block onClick={() => void exportFile()}>
-          Export encrypted file
-        </Button>
-        <p>
-          {isIOS
-            ? 'Save to On My iPhone, send with LocalSend. Not iCloud Drive.'
-            : 'Keep it on a USB drive, or send it with LocalSend. Not OneDrive.'}
-        </p>
-      </Card>
-      {notice && <p role="status">{notice}</p>}
-      {error && <ErrorText>{error}</ErrorText>}
-      <FieldCard label="Merge from file" actions={choose('merge')}>
-        Newest copy wins
-      </FieldCard>
-      <FieldCard label="Replace from file" tone="danger" actions={choose('replace')}>
-        Erases this vault first
-      </FieldCard>
-      <ThemeCard />
-      <VersionCard />
+      {showDevice && (
+        <>
+          <ThemeCard />
+          <VersionCard />
+        </>
+      )}
 
       {dialog?.kind === 'autoLock' && (
         <OptionsSheet

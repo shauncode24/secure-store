@@ -19,14 +19,32 @@
   .main {
     display: flex;
     flex: 1;
+    gap: 12px;
     align-items: flex-start;
     min-width: 0;
+    padding: 12px;
   }
 
   .detail {
     display: block;
     flex: 1;
     min-width: 0;
+    border-radius: 20px;
+    background: var(--color-surface);
+  }
+
+  /* The homepage and a section fill the window beside the navigation. */
+  .flush {
+    padding: 0;
+  }
+
+  .flush > .detail {
+    border-radius: 0;
+  }
+
+  /* Also colours the strip kept free for the scrollbar. */
+  body:has(.flush) {
+    background: var(--color-surface);
   }
 }
 
@@ -36,14 +54,15 @@
     display: block;
     flex: 1;
     min-width: 0;
+    border-radius: 20px;
+    background: var(--color-surface);
   }
 
   .list + .detail {
     position: sticky;
-    top: 0;
+    top: 12px;
     flex: 0 0 clamp(380px, 33%, 520px);
-    height: 100dvh;
+    height: calc(100dvh - 24px);
     overflow-y: auto;
-    border-left: 1px solid var(--color-border);
   }
 }

@@ -20,14 +20,16 @@ interface Props {
   layout?: 'center' | 'split' | 'grid';
   /** Off for the entry list beside an open entry, which shows the toast itself. */
   toast?: boolean;
+  /** An entry or the editor: on a desktop, a side panel that keeps its actions in view. */
+  panel?: boolean;
 }
 
-export function Screen({ children, footer, side, layout = 'center', toast = true }: Props) {
+export function Screen({ children, footer, side, layout = 'center', toast = true, panel }: Props) {
   const desktop = useDesktop();
   // Before the vault is open, a desktop shows the app's name beside the task.
   const locked = useContext(VaultContext) === null;
   const branded = desktop && locked && layout === 'center';
-  const classes = [styles.screen, styles[layout], branded && styles.branded];
+  const classes = [styles.screen, styles[layout], branded && styles.branded, panel && styles.panel];
   return (
     <main className={classes.filter(Boolean).join(' ')}>
       {branded && (

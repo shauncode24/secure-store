@@ -30,15 +30,13 @@ export function Search({ profile, query, onQuery }: Props) {
       layout="split"
       side={
         desktop ? (
-          <ScreenHeader
-            title={query.trim() === '' ? 'Search' : `Results for “${query.trim()}”`}
-            action={
-              <>
-                <div className={styles.headerSearch}>{field}</div>
-                <Button onClick={back}>Back</Button>
-              </>
-            }
-          />
+          <>
+            {field}
+            <ScreenHeader
+              title={query.trim() === '' ? 'Search' : `Results for “${query.trim()}”`}
+              action={<Button onClick={back}>Back</Button>}
+            />
+          </>
         ) : (
           <>
             <ScreenHeader
@@ -58,6 +56,7 @@ export function Search({ profile, query, onQuery }: Props) {
               <span className={styles.resultName}>{entry.title}</span>
               <span className={styles.muted}>{names.get(entry.sectionId)}</span>
               <Button
+                variant={desktop ? 'text' : 'secondary'}
                 aria-label={`Open ${entry.title}`}
                 onClick={() => {
                   open({ screen: 'entry', entryId: entry.id });

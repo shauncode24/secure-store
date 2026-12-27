@@ -58,3 +58,15 @@
   color: var(--color-text-muted);
   font-size: 13px;
 }
+
+@media (width >= 900px) and (height >= 601px) {
+  .panel > button {
+    align-self: flex-start;
+    width: auto;
+  }
+
+  .heading {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}

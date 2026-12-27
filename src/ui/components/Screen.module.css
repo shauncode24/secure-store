@@ -152,7 +152,7 @@
   gap: 10px;
 }
 
-/* Desktop (designs/Desktop): content fills its pane, and actions sit at the bottom of it. */
+/* Desktop: each screen fills a white pane (Shell.module.css). */
 @media (width >= 900px) and (height >= 601px) {
   .center,
   .split,
@@ -160,21 +160,28 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
-    gap: 16px;
+    gap: 20px;
     max-width: none;
-    min-height: 100dvh;
-    padding: 24px 32px 0;
+    min-height: calc(100dvh - 24px);
+    padding: 20px 28px 0;
   }
 
   .center .footer,
   .split > .footer,
   .grid > .footer {
+    position: static;
+    align-self: stretch;
+    margin-top: auto;
+    padding: 0 0 24px;
+    background: transparent;
+  }
+
+  .panel > .footer {
     position: sticky;
     top: auto;
     bottom: 0;
-    align-self: stretch;
-    margin-top: auto;
-    padding: 8px 0 24px;
+    padding-top: 12px;
+    background: var(--color-surface);
   }
 
   .split > .content,
@@ -187,7 +194,21 @@
 
   .header {
     flex-wrap: wrap;
-    min-height: 70px;
+    min-height: 48px;
+  }
+
+  .title {
+    font-weight: 400;
+  }
+
+  .panel .title {
+    font-size: 24px;
+  }
+
+  .crumb {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    font-weight: 400;
   }
 
   /* The green panel takes the left side; the task fills the rest. */
@@ -196,6 +217,7 @@
     grid-template-columns: minmax(0, 13fr) minmax(0, 19fr);
     grid-template-rows: 1fr auto;
     gap: 0;
+    min-height: 100dvh;
     padding: 0;
   }
 
@@ -220,7 +242,7 @@
 
   .brandName {
     font-size: 28px;
-    font-weight: 700;
+    font-weight: 400;
   }
 
   .branded > .content {

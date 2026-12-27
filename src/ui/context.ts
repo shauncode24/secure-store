@@ -9,7 +9,8 @@ export type Route =
   | { screen: 'entry'; entryId: ID }
   | { screen: 'editor'; sectionId: ID; entryId?: ID }
   | { screen: 'search' }
-  | { screen: 'settings' }
+  /** A desktop shows one part at a time; a phone shows both on one screen. */
+  | { screen: 'settings'; part?: 'sync' | 'device' }
   | { screen: 'pair' };
 
 export interface VaultContextValue {

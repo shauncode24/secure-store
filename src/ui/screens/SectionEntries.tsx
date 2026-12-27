@@ -9,13 +9,11 @@ import { MaskedPassword } from '../components/Password.tsx';
 import { Screen, ScreenHeader } from '../components/Screen.tsx';
 import { useVault } from '../context.ts';
 import { SectionSheets, type SectionDialog } from '../sheets/SectionSheets.tsx';
-import { useDesktop } from '../useDesktop.ts';
 import styles from './Lists.module.css';
 
-/** A card on a phone; on a desktop, one row of the list. `compact` is the list beside an entry. */
+/** A card on a phone. `compact` is a row of the desktop list beside an open entry. */
 function EntryCard({ entry, compact }: { entry: Entry; compact: boolean }) {
   const { open, jump } = useVault();
-  const desktop = useDesktop();
   const [shown, setShown] = useState(false);
   const subtitle = subtitleField(entry);
   const secret = secretField(entry);
@@ -44,7 +42,7 @@ function EntryCard({ entry, compact }: { entry: Entry; compact: boolean }) {
           {subtitle && <p className={styles.subtitle}>{subtitle.value}</p>}
         </div>
         <Button
-          variant={desktop ? 'muted' : 'secondary'}
+          variant={compact ? 'text' : 'secondary'}
           aria-label={`Open ${entry.title}`}
           onClick={() => {
             open({ screen: 'entry', entryId: entry.id });
@@ -59,6 +57,7 @@ function EntryCard({ entry, compact }: { entry: Entry; compact: boolean }) {
             <MaskedPassword value={secret.value} shown={shown} />
           </div>
           <Button
+            variant={compact ? 'text' : 'secondary'}
             onClick={() => {
               setShown(!shown);
             }}
@@ -66,7 +65,7 @@ function EntryCard({ entry, compact }: { entry: Entry; compact: boolean }) {
             {shown ? 'Hide' : 'Show'}
           </Button>
           <Button
-            variant={desktop ? 'secondary' : 'primary'}
+            variant={compact ? 'text' : 'primary'}
             onClick={() => void clipboard.copy(secret.value)}
           >
             Copy
@@ -77,6 +76,7 @@ function EntryCard({ entry, compact }: { entry: Entry; compact: boolean }) {
   );
 }
 
+/** A section on a phone. DesktopSection is the desktop page. */
 export function SectionEntries({
   sectionId,
   compact = false,
@@ -85,7 +85,6 @@ export function SectionEntries({
   compact?: boolean;
 }) {
   const { repo, open, back } = useVault();
-  const desktop = useDesktop();
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<SectionDialog>();
 
@@ -107,7 +106,7 @@ export function SectionEntries({
   const addEntry = (
     <Button
       variant="primary"
-      block={!desktop}
+      block
       onClick={() => {
         open({ screen: 'editor', sectionId });
       }}
@@ -121,20 +120,10 @@ export function SectionEntries({
       layout="grid"
       toast={!compact}
       side={
-        desktop ? (
+        compact ? (
           <ScreenHeader
             label={repo.getProfile(section.profileId)?.name ?? ''}
             title={section.name}
-            action={
-              !compact && (
-                <>
-                  <div className={styles.headerSearch}>{search}</div>
-                  {editSection}
-                  {addEntry}
-                  <Button onClick={back}>Back</Button>
-                </>
-              )
-            }
           />
         ) : (
           <>
@@ -150,9 +139,14 @@ export function SectionEntries({
           </>
         )
       }
-      footer={!desktop && addEntry}
+      footer={!compact && addEntry}
     >
-      {all.length === 0 && <EmptyCard title="No entries yet" text="Add your first one below." />}
+      {all.length === 0 && (
+        <EmptyCard
+          title="No entries yet"
+          text={compact ? 'This will be the first one.' : 'Add your first one below.'}
+        />
+      )}
       {all.length > 0 && entries.length === 0 && (
         <Card className={styles.none}>Nothing matches “{query.trim()}”.</Card>
       )}

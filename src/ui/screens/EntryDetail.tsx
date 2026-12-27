@@ -53,6 +53,7 @@ export function EntryDetail({ entryId }: { entryId: ID }) {
   return (
     <Screen
       layout="split"
+      panel
       side={
         <ScreenHeader
           label={`${profile}, ${section}`}

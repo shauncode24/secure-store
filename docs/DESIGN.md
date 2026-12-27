@@ -90,6 +90,7 @@ All colours live in `src/styles/colors.css` (see [CLAUDE.md](../CLAUDE.md), rule
 | `--color-text-muted` | `#5c6662` | Usernames, entry counts, section names in search |
 | `--color-primary` | `#136c57` | Green buttons, selected toggle, strength bars, dial ticks |
 | `--color-primary-soft` | `#d6eadf` | Unlock dial background |
+| `--color-primary-text` | `#136c57` | Green text buttons (lighter in dark mode) |
 | `--color-on-primary` | `#ffffff` | Text on green |
 | `--color-strong` | `#14201c` | Near-black buttons, toast, selected profile ring |
 | `--color-on-strong` | `#ffffff` | Text on near-black |
@@ -183,10 +184,13 @@ These add to, or replace, the descriptions above.
 
 ### Screen sizes
 The phone mockups (`designs/Mobile`) are drawn as they are on phones. The desktop mockups (`designs/Desktop`) apply from 900 px wide (and more than 600 px tall), with the same shared components. `useDesktop`, `Shell.module.css` and `Screen` do this.
-- **Sidebar:** “Profiles” (each with its colour and initial, the current one highlighted), New profile, then Sync and Lock vault. Sections are not listed there (changed from the mockups: two lists were confusing). It replaces the profile tiles, Lock and the bottom bar.
+- **Look:** plain and quiet, after Google’s web apps, in the original colours. White rounded panes on the page colour, a search field across the top, pill-shaped buttons, regular-weight titles, flat rows with thin dividers and a light hover, and green text buttons at the end of rows. No added graphics.
+- **Sidebar:** a dark green column: Vault, Sync & Backup and Settings, then Profiles (each with its colour and initial, the current one highlighted) and New profile, with Lock vault at the bottom. Sync & Backup and Settings are the two halves of the phone’s Sync and backup screen: Settings has Appearance, App version, Auto-lock and Lock now.
 - **Content always fills its pane**, including Sync and backup, pairing and setup, which the mockups draw as a narrow column.
-- **Home:** one full-width card per section (name, entry count, Open, Edit), one under another. Search, Edit profile and New section sit in the header; typing opens Search.
-- **Section:** entries are rows in one card (title, username, dots, Show, Copy, Open), with Search, Edit section, Add entry and Back in the header.
+- **Home** (`DesktopHome`): fills the window beside the sidebar. A search field across the top (Ctrl+K; typing opens the results), Alerts (the sync and backup reminder, instead of the phone’s banner) and a profile menu. Then a pale green summary: the profile’s tile and name, Edit profile, New section, total entries, sections and last sync. Then the sections as cards, in a grid or a list, sorted by the user’s own order, name or number of entries; both choices are remembered on the device. A section is edited from its own page. No icons, waves or round badges.
+- **Section** (`DesktopSection`): the same top bar as Home (`TopBar`), a Back arrow and breadcrumb, the name and entry count with Edit section and New entry, then a search within the section. Entries are a table (title and website, username, password, Show, Copy, Edit and a ⋮ menu) or cards, sorted by name or last change; both choices are remembered on the device. The ⋮ menu has Open, Copy for the username and website, and Delete entry. There are no site logos, because fetching them would tell other servers which accounts are in the vault.
+- **Shortcuts:** Ctrl+K searches the vault (Home and Section), Ctrl+L locks it.
+- **Toast:** a small bar over the bottom of the page.
 - **Entry and editor:** a panel on the right, from 1100 px wide beside the section’s list (title, dots, Show, Copy; the title opens that entry). Narrower, the panel takes the whole pane.
 - **Lock and setup screens:** a green panel on the left with the dial and “Secure Store”; the task fills the rest.
 - **Sheets:** centred dialogs.

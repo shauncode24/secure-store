@@ -116,60 +116,29 @@
 }
 
 @media (width >= 900px) and (height >= 601px) {
-  .headerSearch {
-    width: clamp(200px, 24vw, 420px);
-  }
-
-  .sectionRows {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .sectionCard {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px 18px;
-  }
-
-  .sectionText {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .sectionName {
-    overflow-wrap: anywhere;
-    font-size: 17px;
-  }
-
-  .sectionActions {
-    display: flex;
-    gap: 8px;
+  .entries > * + * {
+    border-top: 1px solid var(--color-border);
   }
 
   .entries {
     display: block;
-    padding: 0 18px;
-    border: 1px solid var(--color-border);
-    border-radius: 14px;
-    background: var(--color-surface);
   }
 
+  /* Beside an open entry: title, password and its two buttons. The title opens the entry. */
   .entries > .entry {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 3fr) repeat(3, auto);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) repeat(2, 68px);
     align-items: center;
-    gap: 10px;
-    min-height: 61px;
-    padding: 8px 0;
-    border: 0;
+    column-gap: 4px;
+    min-height: 60px;
+    padding: 0 8px 0 16px;
+    border-width: 0;
     border-radius: 0;
     background: transparent;
   }
 
-  .entries > .entry + .entry {
-    border-top: 1px solid var(--color-border);
+  .entries > * + .entry {
+    border-top-width: 1px;
   }
 
   .entry .entryTop,
@@ -179,7 +148,6 @@
   }
 
   .entry .entryTitle,
-  .entry .subtitle,
   .entry .entryMask,
   .entry button {
     grid-row: 1;
@@ -187,21 +155,13 @@
 
   .entry .entryTitle {
     grid-column: 1;
-    font-size: 16px;
-  }
-
-  .entry .subtitle {
-    grid-column: 2;
     font-size: 15px;
+    font-weight: 600;
   }
 
   .entry .entryMask {
-    grid-column: 3;
+    grid-column: 2;
     overflow-wrap: anywhere;
-  }
-
-  .entry .entryTop > button {
-    grid-column: 6;
   }
 
   .compact .subtitle,
@@ -210,27 +170,10 @@
   }
 
   .entry .entrySecret > button:first-of-type {
-    grid-column: 4;
-  }
-
-  .entry .entrySecret > button:last-of-type {
-    grid-column: 5;
-  }
-
-  /* Beside an open entry: title, password and its two buttons. The title opens the entry. */
-  .entries > .compact {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) repeat(2, auto);
-  }
-
-  .compact .entryMask {
-    grid-column: 2;
-  }
-
-  .compact .entrySecret > button:first-of-type {
     grid-column: 3;
   }
 
-  .compact .entrySecret > button:last-of-type {
+  .entry .entrySecret > button:last-of-type {
     grid-column: 4;
   }
 
@@ -241,7 +184,28 @@
     padding: 0;
     border: 0;
     background: transparent;
-    font-weight: 700;
+    font-weight: 600;
     text-align: left;
+  }
+
+  .list {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .row {
+    min-height: 60px;
+    padding: 0 8px 0 16px;
+  }
+
+  .resultName {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .entries > .entry:hover,
+  .row:hover {
+    background: var(--color-surface-muted);
   }
 }

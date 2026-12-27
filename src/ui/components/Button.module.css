@@ -49,3 +49,45 @@
   background: var(--color-danger);
   color: var(--color-on-danger);
 }
+
+.text {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-primary-text);
+}
+
+@media (width >= 900px) and (height >= 601px) {
+  .button {
+    min-height: 40px;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .block {
+    min-height: 44px;
+    border-radius: 22px;
+  }
+
+  .text {
+    padding-inline: 14px;
+  }
+
+  .text:hover:enabled {
+    background: var(--color-primary-soft);
+  }
+
+  .secondary:hover:enabled {
+    background: var(--color-surface-muted);
+  }
+
+  .primary:hover:enabled,
+  .strong:hover:enabled,
+  .danger:hover:enabled {
+    box-shadow: 0 1px 4px var(--color-shadow);
+  }
+}

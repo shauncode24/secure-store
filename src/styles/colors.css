@@ -18,6 +18,7 @@
   /* Actions */
   --color-primary: #136c57; /* green buttons */
   --color-primary-soft: #d6eadf;
+  --color-primary-text: #136c57; /* green text buttons */
   --color-on-primary: #fff;
   --color-strong: #14201c; /* near-black buttons, toast */
   --color-on-strong: #fff;
@@ -38,6 +39,14 @@
   --color-profile-2: #7b3d5e; /* plum */
   --color-profile-3: #34578c; /* blue */
   --color-profile-4: #7a5530; /* brown */
+
+  /* Desktop: the navigation column, and the summary on the homepage */
+  --color-rail: #0a2a1f;
+  --color-rail-active: #1f5a42;
+  --color-rail-line: #2a4d40;
+  --color-on-rail: #f1f6f3;
+  --color-on-rail-muted: #a9bfb5;
+  --color-summary: #f1f7f3;
 
   /* Shadows / overlays */
   --color-shadow: rgb(20 32 28 / 8%);
@@ -68,6 +77,7 @@
   /* Actions */
   --color-primary: #1d7f65;
   --color-primary-soft: #1c3a31;
+  --color-primary-text: #5cc3a5; /* light enough to read as text on dark */
   --color-on-primary: #fff;
   --color-strong: #e4ebe8; /* "near-black" buttons invert to near-white on a dark page */
   --color-on-strong: #0f1513;
@@ -84,6 +94,14 @@
   --color-profile-2: #9a5079;
   --color-profile-3: #4a72b0;
   --color-profile-4: #9a6c3e;
+
+  /* Desktop: the navigation column, and the summary on the homepage */
+  --color-rail: #0a1f18;
+  --color-rail-active: #1c4a38;
+  --color-rail-line: #22392f;
+  --color-on-rail: #e4ebe8;
+  --color-on-rail-muted: #9bb0a7;
+  --color-summary: #1a2621;
 
   /* Shadows / overlays */
   --color-shadow: rgb(0 0 0 / 40%);

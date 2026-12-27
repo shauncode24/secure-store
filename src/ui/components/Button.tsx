@@ -1,7 +1,9 @@
 import type { ButtonHTMLAttributes } from 'react';
 import styles from './Button.module.css';
 
-export type ButtonVariant = 'primary' | 'strong' | 'secondary' | 'muted' | 'dangerSoft' | 'danger';
+/** `text` has no box, for the actions at the end of desktop rows. */
+export type ButtonVariant =
+  'text' | 'primary' | 'strong' | 'secondary' | 'muted' | 'dangerSoft' | 'danger';
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;

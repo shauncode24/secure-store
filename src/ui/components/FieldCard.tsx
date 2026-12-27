@@ -61,21 +61,27 @@ export function TextField({ label, value, onChange, actions, ...rest }: InputPro
 }
 
 /** One line, with “Search” as its placeholder. */
-export function SearchField({ value, onChange, ...rest }: Omit<InputProps, 'label' | 'actions'>) {
+export function SearchField({
+  value,
+  onChange,
+  hint,
+  ...rest
+}: Omit<InputProps, 'label' | 'actions'> & { hint?: ReactNode }) {
   return (
     <Card className={`${styles.field ?? ''} ${styles.search ?? ''}`}>
       <input
+        placeholder="Search"
+        aria-label="Search"
         {...PRIVATE_INPUT}
         {...rest}
         type="search"
-        aria-label="Search"
-        placeholder="Search"
         className={styles.input}
         value={value}
         onChange={(event) => {
           onChange(event.target.value);
         }}
       />
+      {hint}
     </Card>
   );
 }
